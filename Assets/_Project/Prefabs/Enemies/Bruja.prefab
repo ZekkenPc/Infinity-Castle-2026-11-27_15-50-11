@@ -1,0 +1,87 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &5218453146108686528
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 760896599562906280, guid: a3ac2e64414d3ab41bfd391ccbc24f33, type: 3}
+      propertyPath: m_Name
+      value: Bruja
+      objectReference: {fileID: 0}
+    - target: {fileID: 3175643558838994825, guid: a3ac2e64414d3ab41bfd391ccbc24f33, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3175643558838994825, guid: a3ac2e64414d3ab41bfd391ccbc24f33, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3175643558838994825, guid: a3ac2e64414d3ab41bfd391ccbc24f33, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3175643558838994825, guid: a3ac2e64414d3ab41bfd391ccbc24f33, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3175643558838994825, guid: a3ac2e64414d3ab41bfd391ccbc24f33, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3175643558838994825, guid: a3ac2e64414d3ab41bfd391ccbc24f33, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3175643558838994825, guid: a3ac2e64414d3ab41bfd391ccbc24f33, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3175643558838994825, guid: a3ac2e64414d3ab41bfd391ccbc24f33, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3175643558838994825, guid: a3ac2e64414d3ab41bfd391ccbc24f33, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3175643558838994825, guid: a3ac2e64414d3ab41bfd391ccbc24f33, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3849622092552628794, guid: a3ac2e64414d3ab41bfd391ccbc24f33, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 10203, guid: 0000000000000000e000000000000000, type: 0}
+    - target: {fileID: 4757411813167340368, guid: a3ac2e64414d3ab41bfd391ccbc24f33, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 4757411813167340368, guid: a3ac2e64414d3ab41bfd391ccbc24f33, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.9
+      objectReference: {fileID: 0}
+    - target: {fileID: 4757411813167340368, guid: a3ac2e64414d3ab41bfd391ccbc24f33, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 5599299969541405658, guid: a3ac2e64414d3ab41bfd391ccbc24f33, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 7cd61f6dd990274489a95834dd8c0011, type: 2}
+    - target: {fileID: 6283184876406541229, guid: a3ac2e64414d3ab41bfd391ccbc24f33, type: 3}
+      propertyPath: castleName
+      value: Castillo de Edimburgo (Escocia)
+      objectReference: {fileID: 0}
+    - target: {fileID: 6283184876406541229, guid: a3ac2e64414d3ab41bfd391ccbc24f33, type: 3}
+      propertyPath: displayName
+      value: Bruja
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: a3ac2e64414d3ab41bfd391ccbc24f33, type: 3}

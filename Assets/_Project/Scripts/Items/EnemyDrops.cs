@@ -1,0 +1,47 @@
+using UnityEngine;
+
+/// <summary>
+/// Suelta monedas, XP y (a veces) un arma cuando el enemigo muere.
+/// Se agrega al prefab Enemy_Base y las variantes lo heredan.
+/// </summary>
+[RequireComponent(typeof(Health))]
+public class EnemyDrops : MonoBehaviour
+{
+    [SerializeField] private DropTable table;
+    [SerializeField] private Pickup coinPrefab;
+    [SerializeField] private Pickup xpPrefab;
+    [SerializeField] private Pickup weaponPrefab;
+
+    private Health health;
+
+    private void Awake() => health = GetComponent<Health>();
+    private void OnEnable() => health.OnDied += Drop;
+    private void OnDisable() => health.OnDied -= Drop;
+
+    private void Drop()
+    {
+        if (table == null) return;
+
+        int coins = Random.Range(table.coinMin, table.coinMax + 1);
+        if (coins > 0 && coinPrefab != null)
+            Spawn(coinPrefab).SetAmount(coins);
+
+        if (table.xpAmount > 0 && xpPrefab != null)
+            Spawn(xpPrefab).SetAmount(table.xpAmount);
+
+        bool hasWeapons = table.possibleWeapons != null && table.possibleWeapons.Length > 0;
+        if (hasWeapons && weaponPrefab != null && Random.value < table.weaponDropChance)
+        {
+            WeaponData chosen = table.possibleWeapons[Random.Range(0, table.possibleWeapons.Length)];
+            Spawn(weaponPrefab).SetWeapon(chosen);
+        }
+    }
+
+    private Pickup Spawn(Pickup prefab)
+    {
+        Vector3 pos = transform.position + Vector3.up * 0.5f;
+        Pickup p = Instantiate(prefab, pos, Quaternion.identity);
+        p.Pop(new Vector2(Random.Range(-3f, 3f), Random.Range(4f, 7f)));
+        return p;
+    }
+}
