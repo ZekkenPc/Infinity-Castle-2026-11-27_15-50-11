@@ -34,13 +34,12 @@ public class ExitDoor : MonoBehaviour
 
     private bool entered;
     private float nextMessageTime;
-    private float nextEnterTime;
 
     private void Awake() => ApplyColor();
 
     private void Update()
     {
-        if (entered || Time.time < nextEnterTime) return;
+        if (entered) return;
 
         Collider2D hit = Physics2D.OverlapBox(transform.position, triggerSize, 0f, playerLayer);
         if (hit == null) return;
@@ -65,7 +64,8 @@ public class ExitDoor : MonoBehaviour
     {
         entered = true;
         GameManager gm = GameManager.Instance;
-        gm.SaveRunHealth(playerHealth.Current);
+        gm.SaveRunState(playerHealth.Current, playerHealth.Armor);
+        gm.Save();
 
         OnDoorEntered?.Invoke(nextSceneName);
 
@@ -73,7 +73,7 @@ public class ExitDoor : MonoBehaviour
         {
             gm.ShowMessage("Fin de la beta: aún no hay un piso siguiente.");
             entered = false;
-            nextEnterTime = Time.time + messageCooldown;
+            nextMessageTime = Time.time + messageCooldown;
             return;
         }
 

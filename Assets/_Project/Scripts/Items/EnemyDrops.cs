@@ -11,6 +11,7 @@ public class EnemyDrops : MonoBehaviour
     [SerializeField] private Pickup coinPrefab;
     [SerializeField] private Pickup xpPrefab;
     [SerializeField] private Pickup weaponPrefab;
+    [SerializeField] private Pickup arrowPrefab;
 
     private Health health;
 
@@ -35,6 +36,12 @@ public class EnemyDrops : MonoBehaviour
             WeaponData chosen = table.possibleWeapons[Random.Range(0, table.possibleWeapons.Length)];
             Spawn(weaponPrefab).SetWeapon(chosen);
         }
+
+        // Las flechas solo caen si el jugador lleva un arco
+        WeaponData equipped = GameManager.Instance.EquippedWeapon;
+        bool hasBow = equipped != null && equipped.type == WeaponType.Bow;
+        if (hasBow && arrowPrefab != null && Random.value < table.arrowDropChance)
+            Spawn(arrowPrefab).SetAmount(table.arrowAmount);
     }
 
     private Pickup Spawn(Pickup prefab)

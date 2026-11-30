@@ -3,8 +3,8 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
-/// Ataque cuerpo a cuerpo del jugador (Bloque 3). Usa un WeaponData.
-/// Detecta enemigos con una caja frente al jugador.
+/// Ataque del jugador. Cuerpo a cuerpo: detecta enemigos con una caja frente al jugador.
+/// Arco: dispara una flecha (gasta 1 flecha por disparo).
 /// </summary>
 [RequireComponent(typeof(PlayerController))]
 public class PlayerCombat : MonoBehaviour
@@ -14,18 +14,23 @@ public class PlayerCombat : MonoBehaviour
     [Tooltip("Cubo sin collider que muestra el golpe (desactivado al inicio)")]
     [SerializeField] private GameObject attackVisual;
 
+    [Header("Arco")]
+    [SerializeField] private Projectile arrowPrefab;
+    [SerializeField] private LayerMask groundLayer;
+    [SerializeField] private Vector2 arrowSpawnOffset = new Vector2(0.7f, 0.2f);
+
     public WeaponData CurrentWeapon => weapon;
     public bool IsAttacking { get; private set; }
 
     /// <summary>Se dispara cuando cambia el arma equipada (HUD).</summary>
     public event System.Action<WeaponData> OnWeaponChanged;
-
-    /// <summary>Se dispara en cada ataque (tutorial, sonido, efectos).</summary>
-    public event System.Action OnAttacked;
+    /// <summary>Se dispara cada vez que el jugador ataca.</summary>
+    public event System.Action OnAttackPerformed;
 
     private PlayerController player;
     private InputAction attackAction;
     private float cooldownTimer;
+    private float nextNoArrowsMessage;
 
     private void Awake()
     {
@@ -59,8 +64,14 @@ public class PlayerCombat : MonoBehaviour
 
     private void Attack()
     {
+        if (weapon.type == WeaponType.Bow)
+        {
+            ShootArrow();
+            return;
+        }
+
         cooldownTimer = weapon.cooldown;
-        OnAttacked?.Invoke();
+        OnAttackPerformed?.Invoke();
 
         Vector2 center = GetHitboxCenter();
         Vector2 size = new Vector2(weapon.range, weapon.height);
@@ -75,14 +86,34 @@ public class PlayerCombat : MonoBehaviour
         StartCoroutine(ShowAttack(center, size));
     }
 
+    private void ShootArrow()
+    {
+        GameManager gm = GameManager.Instance;
+
+        if (arrowPrefab == null || !gm.TryUseArrow())
+        {
+            if (Time.time >= nextNoArrowsMessage)
+            {
+                nextNoArrowsMessage = Time.time + 1.5f;
+                gm.ShowMessage("Sin flechas.");
+            }
+            return;
+        }
+
+        cooldownTimer = weapon.cooldown;
+        OnAttackPerformed?.Invoke();
+
+        float dir = player.FacingRight ? 1f : -1f;
+        Vector3 origin = transform.position + new Vector3(dir * arrowSpawnOffset.x, arrowSpawnOffset.y, 0f);
+
+        Projectile arrow = Instantiate(arrowPrefab, origin, Quaternion.identity);
+        arrow.Setup(new Vector2(dir, 0f), weapon.projectileSpeed, weapon.damage, enemyLayers, groundLayer);
+    }
+
     private Vector2 GetHitboxCenter()
     {
-        PlayerController ctrl = player != null ? player : GetComponent<PlayerController>();
-        bool facingRight = ctrl != null ? ctrl.FacingRight : true;
-        float dir = facingRight ? 1f : -1f;
-        float range = weapon != null ? weapon.range : 1f;
-
-        return (Vector2)transform.position + new Vector2(dir * (range * 0.5f + 0.4f), 0f);
+        float dir = player.FacingRight ? 1f : -1f;
+        return (Vector2)transform.position + new Vector2(dir * (weapon.range * 0.5f + 0.4f), 0f);
     }
 
     private IEnumerator ShowAttack(Vector2 center, Vector2 size)
@@ -100,7 +131,7 @@ public class PlayerCombat : MonoBehaviour
         IsAttacking = false;
     }
 
-    /// <summary>Cambia de arma (tienda, loot, cambio de arma).</summary>
+    /// <summary>Cambia de arma (tienda, loot).</summary>
     public void SetWeapon(WeaponData newWeapon)
     {
         weapon = newWeapon;
@@ -110,7 +141,7 @@ public class PlayerCombat : MonoBehaviour
 
     private void OnDrawGizmosSelected()
     {
-        if (weapon == null) return;
+        if (weapon == null || weapon.type != WeaponType.Melee) return;
         Gizmos.color = Color.red;
         Gizmos.DrawWireCube(GetHitboxCenter(), new Vector3(weapon.range, weapon.height, 0f));
     }

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public enum PickupType { Coin, Xp, Weapon }
+public enum PickupType { Coin, Xp, Weapon, Arrows }
 
 /// <summary>
 /// Objeto recogible: moneda, XP o arma. Cae al suelo, gira, y se recoge al acercarse.
@@ -93,6 +93,11 @@ public class Pickup : MonoBehaviour
 
             case PickupType.Xp:
                 gm.AddXp(amount);
+                break;
+
+            case PickupType.Arrows:
+                gm.AddArrows(amount);
+                gm.ShowMessage($"+{amount} flechas");
                 break;
 
             case PickupType.Weapon:

@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d45caa24bb42db47869d59ae9286026, type: 3}
+  m_Name: Shop_EspadaPesada
+  m_EditorClassIdentifier: Assembly-CSharp::ShopItemData
+  itemName: Espada pesada
+  description: Lenta, pero golpea muy fuerte.
+  type: 0
+  price: 35
+  weapon: {fileID: 11400000, guid: e86c796f5cd6305409e0a2f9c2465097, type: 2}
+  amount: 1
+  minFloorReached: 1

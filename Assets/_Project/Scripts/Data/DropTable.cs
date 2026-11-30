@@ -17,4 +17,8 @@ public class DropTable : ScriptableObject
     [Header("Armas")]
     [Range(0f, 1f)] public float weaponDropChance = 0.15f;
     public WeaponData[] possibleWeapons;
+
+    [Header("Flechas (solo si el jugador lleva un arco)")]
+    [Range(0f, 1f)] public float arrowDropChance = 0.3f;
+    public int arrowAmount = 3;
 }

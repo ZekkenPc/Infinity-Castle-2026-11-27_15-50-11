@@ -2,8 +2,8 @@ using System;
 using UnityEngine;
 
 /// <summary>
-/// Vida por corazones/puntos. Sirve para el jugador (5) y para enemigos (30).
-/// Lanza eventos para que HUD, sonido y otros sistemas reaccionen.
+/// Vida por corazones/puntos, con armadura opcional que absorbe el daño primero.
+/// Sirve para el jugador (5) y para enemigos (30).
 /// </summary>
 public class Health : MonoBehaviour
 {
@@ -13,11 +13,13 @@ public class Health : MonoBehaviour
 
     public int Current { get; private set; }
     public int Max => maxHealth;
+    public int Armor { get; private set; }
     public bool IsDead { get; private set; }
     public bool IsInvulnerable => Time.time < invulnerableUntil;
 
     /// <summary>(vidaActual, vidaMaxima)</summary>
     public event Action<int, int> OnHealthChanged;
+    public event Action<int> OnArmorChanged;
     /// <summary>Posición de quien hizo el daño.</summary>
     public event Action<Vector2> OnDamaged;
     public event Action OnDied;
@@ -29,18 +31,30 @@ public class Health : MonoBehaviour
         Current = maxHealth;
     }
 
-    /// <summary>Devuelve true si el daño se aplicó.</summary>
+    /// <summary>Devuelve true si el golpe se aplicó (aunque la armadura lo absorba).</summary>
     public bool TakeDamage(int amount, Vector2 sourcePosition)
     {
         if (IsDead || IsInvulnerable || amount <= 0) return false;
 
-        Current = Mathf.Max(0, Current - amount);
+        int remaining = amount;
+
+        if (Armor > 0)
+        {
+            int absorbed = Mathf.Min(Armor, remaining);
+            Armor -= absorbed;
+            remaining -= absorbed;
+            OnArmorChanged?.Invoke(Armor);
+        }
+
+        if (remaining > 0)
+            Current = Mathf.Max(0, Current - remaining);
+
         invulnerableUntil = Time.time + invulnerabilityTime;
 
-        if (logDamage) Debug.Log($"{name} recibe {amount} de daño. Vida: {Current}/{maxHealth}");
+        if (logDamage) Debug.Log($"{name} recibe {amount} de daño. Vida: {Current}/{maxHealth}, armadura: {Armor}");
 
         OnDamaged?.Invoke(sourcePosition);
-        OnHealthChanged?.Invoke(Current, maxHealth);
+        if (remaining > 0) OnHealthChanged?.Invoke(Current, maxHealth);
 
         if (Current <= 0)
         {
@@ -65,13 +79,42 @@ public class Health : MonoBehaviour
         OnHealthChanged?.Invoke(Current, maxHealth);
     }
 
-    /// <summary>Restaura la vida completa y revive (nuevo intento).</summary>
+    public void SetArmor(int value)
+    {
+        Armor = Mathf.Max(0, value);
+        OnArmorChanged?.Invoke(Armor);
+    }
+
+    /// <summary>Da invulnerabilidad temporal (por ejemplo durante el dash).</summary>
+    public void GrantInvulnerability(float seconds)
+    {
+        invulnerableUntil = Mathf.Max(invulnerableUntil, Time.time + seconds);
+    }
+
+    /// <summary>Mata al instante, ignorando invulnerabilidad y armadura (eventos de historia).</summary>
+    public void Kill(Vector2 sourcePosition)
+    {
+        if (IsDead) return;
+
+        Armor = 0;
+        Current = 0;
+        IsDead = true;
+
+        OnArmorChanged?.Invoke(Armor);
+        OnDamaged?.Invoke(sourcePosition);
+        OnHealthChanged?.Invoke(Current, maxHealth);
+        OnDied?.Invoke();
+    }
+
+    /// <summary>Restaura la vida completa y revive (nuevo intento). La armadura se pierde.</summary>
     public void ResetHealth()
     {
         IsDead = false;
         Current = maxHealth;
+        Armor = 0;
         invulnerableUntil = 0f;
         OnHealthChanged?.Invoke(Current, maxHealth);
+        OnArmorChanged?.Invoke(Armor);
     }
 
     public void SetMaxHealth(int value, bool refill = true)

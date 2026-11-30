@@ -17,6 +17,8 @@ public class PlayerLife : MonoBehaviour
     [SerializeField] private float respawnDelay = 1.5f;
     [Tooltip("Escena a cargar al morir (ej. Floor1; luego será el lobby). Vacío = reaparece aquí.")]
     [SerializeField] private string respawnSceneName = "";
+    [Tooltip("Si está desactivado, morir no suma intento (útil en el tutorial)")]
+    [SerializeField] private bool countsAsAttempt = true;
 
     [Header("Golpe")]
     [SerializeField] private Vector2 knockback = new Vector2(6f, 5f);
@@ -45,6 +47,9 @@ public class PlayerLife : MonoBehaviour
         // Entra al piso con la vida que traía del piso anterior
         int saved = GameManager.Instance.SavedHealth;
         if (saved > 0) health.SetCurrent(saved);
+
+        int armor = GameManager.Instance.SavedArmor;
+        if (armor > 0) health.SetArmor(armor);
     }
 
     private void OnEnable()
@@ -93,8 +98,13 @@ public class PlayerLife : MonoBehaviour
         yield return new WaitForSeconds(respawnDelay);
 
         GameManager gm = GameManager.Instance;
-        gm.StartNextAttempt();
+        if (countsAsAttempt)
+        {
+            gm.StartNextAttempt();
+            gm.HasDiedOnce = true; // desde la primera muerte, el lobby tiene tienda
+        }
         gm.ResetRunState();
+        gm.Save();
 
         if (!string.IsNullOrEmpty(respawnSceneName))
         {

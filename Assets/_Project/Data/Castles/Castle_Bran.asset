@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35b7f7b3229503f4c9082a112b6d5148, type: 3}
+  m_Name: Castle_Bran
+  m_EditorClassIdentifier: Assembly-CSharp::CastleData
+  castleName: Castillo de Bran
+  country: Rumania (Transilvania)
+  explorerQuote: "Bran... el llamado \xABcastillo de Dr\xE1cula\xBB. Aqu\xED recuerdo strigoi, iele y a un vampiro."
+  history: "Es una fortaleza medieval en el condado de Bra\u0219ov, en Transilvania. Se le conoce como \xABel castillo de Dr\xE1cula\xBB, pero Vlad III el Empalador, que inspir\xF3 en parte al personaje, nunca lo gobern\xF3: a lo sumo pas\xF3 cerca o, seg\xFAn algunas fuentes, estuvo preso all\xED poco tiempo. Adem\xE1s, Bram Stoker jam\xE1s visit\xF3 Rumania y la descripci\xF3n del castillo en su novela no coincide con Bran. Su fama de \xABcastillo de Dr\xE1cula\xBB se debe en buena parte al turismo."
+  legend: "En el folclore rumano, los strigoi son almas atormentadas que salen de sus tumbas de noche para alimentarse de sangre o energ\xEDa vital, y son un origen real de los mitos vamp\xEDricos de la regi\xF3n. Las iele son criaturas femeninas, parecidas a ninfas o hadas, que bailan de noche en los bosques de los C\xE1rpatos y hechizan a quien las observa. El Vampiro de este juego mezcla esas creencias con el Dr\xE1cula inventado por Stoker."
+  enemyNames:
+  - Strigoi
+  - Iele
+  - El Vampiro (jefe)
+  sources: National Geographic; Britannica (Bran Castle); Wikipedia (Bran Castle). Consultadas en noviembre de 2026.
