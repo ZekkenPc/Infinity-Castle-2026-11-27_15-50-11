@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CastleData
   castleName: Castillo de Neuschwanstein
   country: Alemania (Baviera)
-  explorerQuote: "Neuschwanstein... el castillo de cuento del rey Luis II. Aqu\xED recuerdo enanos guardianes, valquirias y al drag\xF3n Fafnir."
-  history: "Lo mand\xF3 construir el rey Luis II de Baviera a partir de 1869, cerca de F\xFCssen, y nunca se termin\xF3. No es un castillo medieval, sino una fantas\xEDa rom\xE1ntica del siglo XIX inspirada en las \xF3peras de Richard Wagner, y sus salas est\xE1n decoradas con murales de sagas germ\xE1nicas y n\xF3rdicas. Wagner nunca lleg\xF3 a visitarlo, y el castillo recibi\xF3 el nombre de Neuschwanstein despu\xE9s de la muerte del rey."
-  legend: "Las sagas que inspiraron a Wagner hablan del drag\xF3n Fafnir, que guarda un tesoro maldito, de enanos celosos de sus riquezas y de valquirias que eleg\xEDan a los guerreros ca\xEDdos. Estas criaturas pertenecen a la mitolog\xEDa germ\xE1nica y n\xF3rdica; no son parte de la historia del edificio."
+  explorerQuote: "Estas torres blancas... las he visto antes. No en un libro: desde abajo, con fr\xEDo en las manos y alguien llam\xE1ndome por un nombre que ya no recuerdo."
+  history: "Recuerdo que lo mand\xF3 construir el rey Luis II de Baviera a partir de 1869, cerca de F\xFCssen. Y recuerdo algo que me hizo re\xEDr: no es un castillo medieval. Es un sue\xF1o del siglo XIX, inspirado en las \xF3peras de Richard Wagner; por eso sus salas est\xE1n cubiertas de murales de sagas germ\xE1nicas y n\xF3rdicas. Wagner nunca lleg\xF3 a visitarlo, el castillo nunca se termin\xF3, y el nombre de Neuschwanstein se lo pusieron despu\xE9s de la muerte del rey. Un castillo de cuento... que nadie lleg\xF3 a vivir."
+  legend: "Las sagas que inspiraron a Wagner hablan del drag\xF3n Fafnir, que duerme sobre un tesoro maldito; de enanos que har\xEDan cualquier cosa por su oro, y de valquirias que bajaban al campo de batalla a elegir a los guerreros ca\xEDdos. S\xE9 que son mitolog\xEDa germ\xE1nica y n\xF3rdica, no la historia de este edificio. Entonces, \xBFpor qu\xE9 los enanos me cierran el paso? \xBFY por qu\xE9 la mujer de la taberna me mira como si ya me hubiera elegido?"
   enemyNames:
   - "Enano guardi\xE1n"
   - Valquiria

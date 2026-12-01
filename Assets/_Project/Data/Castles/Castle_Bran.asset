@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CastleData
   castleName: Castillo de Bran
   country: Rumania (Transilvania)
-  explorerQuote: "Bran... el llamado \xABcastillo de Dr\xE1cula\xBB. Aqu\xED recuerdo strigoi, iele y a un vampiro."
-  history: "Es una fortaleza medieval en el condado de Bra\u0219ov, en Transilvania. Se le conoce como \xABel castillo de Dr\xE1cula\xBB, pero Vlad III el Empalador, que inspir\xF3 en parte al personaje, nunca lo gobern\xF3: a lo sumo pas\xF3 cerca o, seg\xFAn algunas fuentes, estuvo preso all\xED poco tiempo. Adem\xE1s, Bram Stoker jam\xE1s visit\xF3 Rumania y la descripci\xF3n del castillo en su novela no coincide con Bran. Su fama de \xABcastillo de Dr\xE1cula\xBB se debe en buena parte al turismo."
-  legend: "En el folclore rumano, los strigoi son almas atormentadas que salen de sus tumbas de noche para alimentarse de sangre o energ\xEDa vital, y son un origen real de los mitos vamp\xEDricos de la regi\xF3n. Las iele son criaturas femeninas, parecidas a ninfas o hadas, que bailan de noche en los bosques de los C\xE1rpatos y hechizan a quien las observa. El Vampiro de este juego mezcla esas creencias con el Dr\xE1cula inventado por Stoker."
+  explorerQuote: "Todos lo llaman el castillo de Dr\xE1cula. Yo recuerdo otra cosa... y esa otra cosa me da m\xE1s miedo."
+  history: "Es una fortaleza medieval en el condado de Bra\u0219ov, en Transilvania. La gente lo llama \xABel castillo de Dr\xE1cula\xBB, pero recuerdo bien la verdad: Vlad III el Empalador, que inspir\xF3 en parte al personaje, nunca lo gobern\xF3; a lo sumo pas\xF3 cerca o, seg\xFAn algunas fuentes, estuvo preso all\xED poco tiempo. Bram Stoker jam\xE1s visit\xF3 Rumania, y el castillo de su novela no se parece a este. Su fama se la dio, sobre todo, el turismo."
+  legend: "Aqu\xED nadie necesitaba inventar a Dr\xE1cula. En el folclore rumano, los strigoi son almas atormentadas que salen de sus tumbas de noche para alimentarse de sangre o de energ\xEDa vital, y son un origen real de los mitos vamp\xEDricos de la regi\xF3n. En los bosques de los C\xE1rpatos bailan las iele, criaturas parecidas a hadas que hechizan a quien se queda mirando. El Vampiro que me espera arriba mezcla esas creencias con el Dr\xE1cula de Stoker... y con algo m\xE1s, algo m\xEDo, que todav\xEDa no logro recordar."
   enemyNames:
   - Strigoi
   - Iele

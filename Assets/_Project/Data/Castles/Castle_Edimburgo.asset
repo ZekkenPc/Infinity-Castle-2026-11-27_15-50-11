@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CastleData
   castleName: Castillo de Edimburgo
   country: Escocia (Reino Unido)
-  explorerQuote: "Edimburgo... la fortaleza sobre la roca. Aqu\xED recuerdo gaiteros fantasma, brujas y perros espectrales."
-  history: "Se alza sobre Castle Rock, en el centro de la ciudad de Edimburgo, y fue fortaleza y sede de reyes. Es uno de los castillos m\xE1s asediados de Gran Breta\xF1a. Durante los siglos XVI y XVII Escocia persigui\xF3 la brujer\xEDa: cientos de personas, sobre todo mujeres, fueron acusadas, encarceladas y ejecutadas en la explanada de Castlehill, frente al castillo."
-  legend: "Se cuenta que un gaitero entr\xF3 a los t\xFAneles bajo el castillo y desapareci\xF3, y que a\xFAn se oye su m\xFAsica bajo la Royal Mile. Otro relato habla de un tambor sin cabeza visto en 1650, poco antes del ataque de Cromwell, y se considera un presagio de peligro. Tambi\xE9n se habla de perros fantasmales cerca del cementerio de mascotas de los soldados. Ninguna de estas apariciones est\xE1 comprobada."
+  explorerQuote: "Huele a piedra mojada y a humo de turba. Conozco esta roca... y tengo la extra\xF1a sensaci\xF3n de que ella tambi\xE9n me conoce a m\xED."
+  history: "Se alza sobre Castle Rock, en el coraz\xF3n de Edimburgo. Fue fortaleza y sede de reyes, y es uno de los castillos m\xE1s asediados de Gran Breta\xF1a. Pero lo que no consigo quitarme de la cabeza es otra cosa: durante los siglos XVI y XVII Escocia persigui\xF3 la brujer\xEDa, y cientos de personas, sobre todo mujeres, fueron acusadas, encarceladas y ejecutadas en la explanada de Castlehill, justo frente a estas puertas. Ninguna muralla resisti\xF3 tanto como ese miedo."
+  legend: "Me contaron que un gaitero baj\xF3 a los t\xFAneles bajo el castillo para ver ad\xF3nde llevaban, tocando para que lo siguieran desde arriba, y que su m\xFAsica se apag\xF3 a mitad de la Royal Mile. Dicen que todav\xEDa se oye bajo la calle. Tambi\xE9n hablan de un tambor sin cabeza visto en 1650, poco antes del ataque de Cromwell, que se toma como presagio de peligro, y de perros fantasmales cerca del cementerio de mascotas de los soldados. Nada de eso est\xE1 comprobado. Lo s\xE9. Pero entonces, \xBFqu\xE9 son esas brujas que me esperan en cada piso?"
   enemyNames:
   - Gaitero fantasma
   - Bruja
