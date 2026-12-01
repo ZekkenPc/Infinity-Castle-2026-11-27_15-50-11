@@ -43,7 +43,7 @@ public class VampireController : MonoBehaviour
     private Health health;
     private Collider2D col;
     private Renderer rend;
-    private float groundY = 1.5f;
+
     private Transform player;
     private Health playerHealth;
 
@@ -55,6 +55,8 @@ public class VampireController : MonoBehaviour
     private Color baseColor = Color.white;
     private Color currentWarning;
     private float flashUntil;
+    private float nextContactTime;
+    private float groundY = 1.5f; // última altura segura (para teletransporte y red de seguridad)
 
     private void Awake()
     {
@@ -154,21 +156,45 @@ public class VampireController : MonoBehaviour
                 break;
         }
 
+        if (state != State.TeleportOut) CheckContactDamage();
+
         ApplyVisuals();
+    }
+
+    /// <summary>Tocar al Vampiro también hace daño.</summary>
+    private void CheckContactDamage()
+    {
+        if (data.contactDamage <= 0 || Time.time < nextContactTime || !PlayerAlive()) return;
+
+        Bounds b = col.bounds;
+        Collider2D hit = Physics2D.OverlapBox(b.center, b.size * 0.9f, 0f, playerLayer);
+        if (hit == null) return;
+
+        Health h = hit.GetComponentInParent<Health>();
+        if (h != null && h.TakeDamage(data.contactDamage, transform.position))
+            nextContactTime = Time.time + data.contactInterval;
     }
 
     private void FixedUpdate()
     {
-               if (state == State.Dead || data == null) return;
+        if (state == State.Dead || data == null) return;
 
-        if (!rb.simulated) return;
+        if (!rb.simulated) return; // teletransportándose: sin física
 
         if (Mathf.Abs(rb.linearVelocity.y) < 0.05f && transform.position.y > 0f) groundY = transform.position.y;
-        if (transform.position.y < -3f)
+        if (transform.position.y < -3f) // red de seguridad: nunca debe salir de la arena
         {
             rb.linearVelocity = Vector2.zero;
             transform.position = new Vector3(transform.position.x, groundY + 0.5f, transform.position.z);
         }
+
+        float vx = state == State.Approach ? moveDir * data.moveSpeed * (phase2 ? 1.3f : 1f) : 0f;
+
+        // No salir de la arena
+        if (leftLimit != null && transform.position.x <= leftLimit.position.x && vx < 0f) vx = 0f;
+        if (rightLimit != null && transform.position.x >= rightLimit.position.x && vx > 0f) vx = 0f;
+
+        rb.linearVelocity = new Vector2(vx, rb.linearVelocity.y);
     }
 
     // ---------------- Decisiones ----------------
@@ -296,18 +322,18 @@ public class VampireController : MonoBehaviour
         p.Setup(dir, data.projectileSpeed, data.projectileDamage, playerLayer, groundLayer);
     }
 
-       private void StartTeleport()
+    private void StartTeleport()
     {
         SetState(State.TeleportOut, data.teleportOutTime);
         moveDir = 0f;
         rb.linearVelocity = Vector2.zero;
         groundY = transform.position.y;
-        rb.simulated = false;
+        rb.simulated = false; // evita que caiga por el piso mientras no tiene collider
         col.enabled = false;
         if (visual != null) visual.gameObject.SetActive(false);
     }
 
-       private void Reappear()
+    private void Reappear()
     {
         float x = transform.position.x;
         if (PlayerAlive())

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Shop_EspadaPesada
   m_EditorClassIdentifier: Assembly-CSharp::ShopItemData
   itemName: Espada pesada
-  description: Lenta, pero golpea muy fuerte.
+  description: "Lenta, pero con mucho alcance y da\xF1o."
   type: 0
   price: 35
   weapon: {fileID: 11400000, guid: e86c796f5cd6305409e0a2f9c2465097, type: 2}

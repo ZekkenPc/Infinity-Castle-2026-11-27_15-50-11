@@ -54,6 +54,7 @@ public class EnemyController : MonoBehaviour
     private float spawnX;
     private bool facingRight = true;
     private Color baseColor = Color.white;
+    private float nextContactTime;
 
     private void Awake()
     {
@@ -122,7 +123,24 @@ public class EnemyController : MonoBehaviour
                 break;
         }
 
+        if (state != State.Hurt) CheckContactDamage();
+
         ApplyVisuals();
+    }
+
+    /// <summary>Tocar al enemigo (sin que ataque) también hace daño.</summary>
+    private void CheckContactDamage()
+    {
+        if (data.contactDamage <= 0 || Time.time < nextContactTime) return;
+        if (playerHealth == null || playerHealth.IsDead) return;
+
+        Bounds b = col.bounds;
+        Collider2D hit = Physics2D.OverlapBox(b.center, b.size * 0.9f, 0f, playerLayer);
+        if (hit == null) return;
+
+        Health h = hit.GetComponentInParent<Health>();
+        if (h != null && h.TakeDamage(data.contactDamage, transform.position))
+            nextContactTime = Time.time + data.contactInterval;
     }
 
     private void FixedUpdate()

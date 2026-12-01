@@ -131,7 +131,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyController
   displayName: "Enano guardi\xE1n"
   castleName: Castillo de Neuschwanstein (Alemania)
-  data: {fileID: 11400000, guid: dda59671aa483204bbd8d2bd84b47480, type: 2}
+  data: {fileID: 11400000, guid: e2d083e3987a6c74e85bc9c0b8fc7ffd, type: 2}
   visual: {fileID: 1745826650379649012}
   attackVisual: {fileID: 8892948919262742326}
   groundLayer:
@@ -158,7 +158,7 @@ MonoBehaviour:
   coinPrefab: {fileID: 4959951031428600667, guid: b0008329004910145a18624c3271ba35, type: 3}
   xpPrefab: {fileID: 8434260960127673460, guid: f6d13eabd25377b40878d177878b5357, type: 3}
   weaponPrefab: {fileID: 7332396286311949824, guid: c46f50b4310cefc4d9e2f99472cbdea9, type: 3}
-  arrowPrefab: {fileID: 3599846886935698137, guid: 038556f7c04ac2c4aabb233899561773, type: 3}
+  arrowPrefab: {fileID: 0}
 --- !u!1 &3257902652023836747
 GameObject:
   m_ObjectHideFlags: 0

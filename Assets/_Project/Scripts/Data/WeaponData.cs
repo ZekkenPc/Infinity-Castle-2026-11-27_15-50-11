@@ -20,6 +20,8 @@ public class WeaponData : ScriptableObject
     public float range = 1.3f;
     [Tooltip("Altura de la zona de golpe")]
     public float height = 1.4f;
+    [Tooltip("Segundos de preparación antes de que el golpe haga daño (armas lentas)")]
+    public float windup = 0f;
     [Tooltip("Segundos que se ve el golpe")]
     public float attackDuration = 0.12f;
 

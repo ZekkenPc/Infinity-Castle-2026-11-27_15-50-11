@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Shop_Armadura
   m_EditorClassIdentifier: Assembly-CSharp::ShopItemData
   itemName: "Armadura b\xE1sica"
-  description: +2 corazones de armadura.
+  description: Bloquea golpes completos (incluso los dobles del Vampiro).
   type: 2
   price: 25
   weapon: {fileID: 0}

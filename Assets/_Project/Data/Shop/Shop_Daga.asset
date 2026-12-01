@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Shop_Daga
   m_EditorClassIdentifier: Assembly-CSharp::ShopItemData
   itemName: Daga
-  description: "Ataque r\xE1pido y corto. Siempre gratis."
+  description: 'Sin espera entre golpes: spamea el ataque.'
   type: 0
   price: 0
   weapon: {fileID: 11400000, guid: f061b2606ad5fc44f9db0ce6558192a0, type: 2}

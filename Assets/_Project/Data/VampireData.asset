@@ -16,18 +16,20 @@ MonoBehaviour:
   secondEncounterHealth: 200
   scriptedLossThreshold: 0.7
   phase2Threshold: 0.5
-  moveSpeed: 3.5
-  approachMaxTime: 1.5
-  actionCooldown: 1.2
-  phase2ActionCooldown: 0.8
-  meleeDamage: 1
-  meleeRange: 1.6
-  meleeWindup: 0.7
-  meleeDuration: 0.2
-  projectileDamage: 1
-  projectileSpeed: 7
-  castWindup: 0.6
-  phase2ProjectileCount: 3
-  projectileInterval: 0.3
-  teleportOutTime: 0.5
+  moveSpeed: 4.5
+  approachMaxTime: 1
+  actionCooldown: 0.55
+  phase2ActionCooldown: 0.3
+  contactDamage: 2
+  contactInterval: 0.7
+  meleeDamage: 2
+  meleeRange: 3.6
+  meleeWindup: 0.35
+  meleeDuration: 0.25
+  projectileDamage: 2
+  projectileSpeed: 11
+  castWindup: 0.35
+  phase2ProjectileCount: 4
+  projectileInterval: 0.18
+  teleportOutTime: 0.4
   teleportDistance: 3

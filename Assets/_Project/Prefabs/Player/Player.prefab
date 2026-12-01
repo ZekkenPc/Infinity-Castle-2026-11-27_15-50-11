@@ -621,7 +621,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 256
   attackVisual: {fileID: 1708983774046266113}
-  arrowPrefab: {fileID: 8766947206641826392, guid: 4ee6d531c028550498a516392df56a1f, type: 3}
+  arrowPrefab: {fileID: 0}
   groundLayer:
     serializedVersion: 2
     m_Bits: 64

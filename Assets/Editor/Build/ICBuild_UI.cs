@@ -52,8 +52,7 @@ public static partial class ICBuild
         TextMeshProUGUI weapon = HudText(root, "Arma", "Arma: ninguna", TL, new Vector2(30f, -112f), 700f, 24f, TextAlignmentOptions.Left);
         TextMeshProUGUI potions = HudText(root, "Pociones", "Pociones: 0 (R)", TL, new Vector2(30f, -142f), 700f, 24f, TextAlignmentOptions.Left);
         TextMeshProUGUI armor = HudText(root, "Armadura", "Armadura: 0", TL, new Vector2(30f, -172f), 700f, 24f, TextAlignmentOptions.Left);
-        TextMeshProUGUI arrows = HudText(root, "Flechas", "Flechas: 0", TL, new Vector2(30f, -202f), 700f, 24f, TextAlignmentOptions.Left);
-        TextMeshProUGUI abilities = HudText(root, "Habilidades", "Movilidad: ninguna", TL, new Vector2(30f, -232f), 900f, 24f, TextAlignmentOptions.Left);
+        TextMeshProUGUI abilities = HudText(root, "Habilidades", "Movilidad: ninguna", TL, new Vector2(30f, -202f), 900f, 24f, TextAlignmentOptions.Left);
 
         // Columna derecha
         TextMeshProUGUI attempt = HudText(root, "Intento", "Intento: 1", TR, new Vector2(-30f, -24f), 520f, 28f, TextAlignmentOptions.Right);
@@ -92,7 +91,6 @@ public static partial class ICBuild
         Set(status, "playerMana", player.GetComponent<PlayerMana>());
         Set(status, "potionsText", potions);
         Set(status, "armorText", armor);
-        Set(status, "arrowsText", arrows);
         Set(status, "abilitiesText", abilities);
         Set(status, "manaFill", manaFill);
         Set(status, "manaText", manaText);

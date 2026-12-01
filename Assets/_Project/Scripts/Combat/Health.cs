@@ -40,9 +40,9 @@ public class Health : MonoBehaviour
 
         if (Armor > 0)
         {
-            int absorbed = Mathf.Min(Armor, remaining);
-            Armor -= absorbed;
-            remaining -= absorbed;
+            // La armadura bloquea el golpe COMPLETO (aunque sea doble); gasta tantos puntos como el daño
+            Armor = Mathf.Max(0, Armor - amount);
+            remaining = 0;
             OnArmorChanged?.Invoke(Armor);
         }
 

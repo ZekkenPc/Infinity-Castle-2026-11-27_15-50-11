@@ -70,9 +70,22 @@ public class PlayerCombat : MonoBehaviour
             return;
         }
 
-        cooldownTimer = weapon.cooldown;
+        // Con cooldown 0 (daga) se puede spamear el ataque sin espera
+        cooldownTimer = weapon.cooldown + weapon.windup;
         OnAttackPerformed?.Invoke();
 
+        if (weapon.windup > 0f) StartCoroutine(StrikeAfterDelay(weapon));
+        else Strike();
+    }
+
+    private IEnumerator StrikeAfterDelay(WeaponData used)
+    {
+        yield return new WaitForSeconds(used.windup);
+        if (weapon == used && player.ControlEnabled) Strike();
+    }
+
+    private void Strike()
+    {
         Vector2 center = GetHitboxCenter();
         Vector2 size = new Vector2(weapon.range, weapon.height);
 
@@ -112,6 +125,7 @@ public class PlayerCombat : MonoBehaviour
 
     private Vector2 GetHitboxCenter()
     {
+        if (player == null) player = GetComponent<PlayerController>(); // en el editor Awake no corre
         float dir = player.FacingRight ? 1f : -1f;
         return (Vector2)transform.position + new Vector2(dir * (weapon.range * 0.5f + 0.4f), 0f);
     }

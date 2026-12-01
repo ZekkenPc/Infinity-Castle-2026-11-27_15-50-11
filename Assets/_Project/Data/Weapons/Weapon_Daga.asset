@@ -14,9 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   weaponName: Daga
   type: 0
-  damage: 8
-  cooldown: 0.25
+  damage: 5
+  cooldown: 0
   range: 0.8
   height: 1.4
-  attackDuration: 0.1
+  windup: 0
+  attackDuration: 0.08
   projectileSpeed: 0
