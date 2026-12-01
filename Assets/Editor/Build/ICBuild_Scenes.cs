@@ -191,27 +191,36 @@ public static partial class ICBuild
     // ============================================================ MENÚ PRINCIPAL
     private static void BuildMainMenu()
     {
-        SetupScene(new Color(0.05f, 0.04f, 0.1f), 5f);
+        SetupScene(new Color(0.045f, 0.04f, 0.1f), 5f);
+        RenderSettings.ambientLight = new Color(0.42f, 0.44f, 0.55f); // noche azulada
 
-        // Castillo de bloques (decoración 3D)
-        Material stone = Mat("MenuPiedra", new Color(0.28f, 0.27f, 0.36f));
-        Material roof = Mat("MenuTecho", new Color(0.5f, 0.15f, 0.2f));
-        Material windowMat = Mat("MenuVentana", new Color(1f, 0.85f, 0.4f));
-        float cx = -3.5f;
-        Decor(PrimitiveType.Cube, "Base", new Vector3(cx, -2.5f, 2f), new Vector3(10f, 2f, 2f), stone);
-        Decor(PrimitiveType.Cube, "TorreIzq", new Vector3(cx - 4f, -0.5f, 2f), new Vector3(1.6f, 5f, 1.6f), stone);
-        Decor(PrimitiveType.Cube, "TorreDer", new Vector3(cx + 4f, -0.5f, 2f), new Vector3(1.6f, 5f, 1.6f), stone);
-        Decor(PrimitiveType.Cube, "TorreCentro", new Vector3(cx, 0.5f, 2.5f), new Vector3(2.2f, 5f, 1.8f), stone);
-        Decor(PrimitiveType.Cube, "TechoIzq", new Vector3(cx - 4f, 2.5f, 2f), new Vector3(1.3f, 1.3f, 1.3f), roof)
-            .transform.rotation = Quaternion.Euler(0f, 0f, 45f);
-        Decor(PrimitiveType.Cube, "TechoDer", new Vector3(cx + 4f, 2.5f, 2f), new Vector3(1.3f, 1.3f, 1.3f), roof)
-            .transform.rotation = Quaternion.Euler(0f, 0f, 45f);
-        Decor(PrimitiveType.Cube, "TechoCentro", new Vector3(cx, 3.6f, 2.5f), new Vector3(1.6f, 1.6f, 1.6f), roof)
-            .transform.rotation = Quaternion.Euler(0f, 0f, 45f);
-        for (int i = 0; i < 5; i++)
-            Decor(PrimitiveType.Cube, "Ventana" + i, new Vector3(cx - 3f + i * 1.5f, -2.3f, 0.9f), new Vector3(0.3f, 0.5f, 0.1f), windowMat);
-        Decor(PrimitiveType.Cube, "VentanaTorre", new Vector3(cx, 1.2f, 1.5f), new Vector3(0.4f, 0.8f, 0.1f), windowMat);
-        Decor(PrimitiveType.Sphere, "Luna", new Vector3(2.5f, 3.2f, 6f), new Vector3(1.6f, 1.6f, 1.6f), Mat("MenuLuna", new Color(0.95f, 0.95f, 0.85f)));
+        // Portada: castillo low poly de noche (a la izquierda para dejar libres los botones)
+        Vector3 moonPos = new Vector3(6.6f, 2.6f, 8f); // a la derecha del título y arriba de los botones
+        BuildMenuCastle(new Vector3(-3.4f, -4.3f, 3f), 0.88f, moonPos, out Transform[] bats, out Transform moon);
+
+        // Rayo entre la torre izquierda y la central, y su destello de luz
+        Material boltMat = BoltMaterial();
+        LineRenderer bolt = MakeLine("Rayo", boltMat, new Color(0.92f, 0.97f, 1f), 0.11f, 0.04f);
+        LineRenderer glow = MakeLine("RayoBrillo", boltMat, new Color(0.55f, 0.75f, 1f), 0.55f, 0.25f);
+        LineRenderer branch = MakeLine("RayoRama", boltMat, new Color(0.9f, 0.96f, 1f), 0.06f, 0.02f);
+        GameObject flashGo = new GameObject("DestelloRayo");
+        flashGo.transform.position = new Vector3(-5.4f, 1.5f, -1f);
+        Light flash = flashGo.AddComponent<Light>();
+        flash.type = LightType.Point;
+        flash.color = new Color(0.75f, 0.85f, 1f);
+        flash.range = 22f;
+        flash.intensity = 0f;
+
+        MenuAtmosphere atmosphere = new GameObject("Ambiente").AddComponent<MenuAtmosphere>();
+        Set(atmosphere, "bats", bats);
+        Set(atmosphere, "moonFlockCenter", moonPos);
+        Set(atmosphere, "castleFlockCenter", new Vector3(-5.6f, 2.4f, 2f));
+        Set(atmosphere, "bolt", bolt);
+        Set(atmosphere, "boltGlow", glow);
+        Set(atmosphere, "branch", branch);
+        Set(atmosphere, "flash", flash);
+        Set(atmosphere, "boltTop", new Vector3(-5.2f, 5.6f, 4.5f));
+        Set(atmosphere, "boltBottom", new Vector3(-5.6f, -2.2f, 4.5f));
 
         Canvas canvas = MakeCanvas("MenuUI");
         Transform root = canvas.transform;
@@ -544,6 +553,7 @@ public static partial class ICBuild
         Set(bm, "data", vampireData);
         Set(bm, "vampire", vc);
         Set(bm, "player", player.GetComponent<PlayerController>());
+        Set(bm, "cameraFollow", cam.GetComponent<CameraFollow2D>());
         Set(bm, "dialog", dialog);
         Set(bm, "bossBar", bar);
         Set(bm, "fadeImage", fade);
