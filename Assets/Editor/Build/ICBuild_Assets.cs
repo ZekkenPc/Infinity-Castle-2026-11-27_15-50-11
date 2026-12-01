@@ -10,21 +10,21 @@ using UnityEngine;
 public static partial class ICBuild
 {
     // ------------------------------------------------------------ datos
-    private static WeaponData wDaga, wEspada, wPesada, wArco;
-    private static EnemyData enemyData;
+    private static WeaponData wDaga, wEspada, wPesada;
+    private static readonly Dictionary<string, EnemyData> enemyDatas = new Dictionary<string, EnemyData>();
     private static DropTable dropTable;
     private static VampireData vampireData;
     private static ShopItemData[] shopItems;
 
     // ------------------------------------------------------------ prefabs
-    private static Projectile projArrow, projFire, projBlood;
-    private static Pickup pkCoin, pkXp, pkWeapon, pkArrows;
+    private static Projectile projFire, projBlood;
+    private static Pickup pkCoin, pkXp, pkWeapon;
     private static GameObject playerPrefab;
     private static readonly Dictionary<string, GameObject> enemyPrefabs = new Dictionary<string, GameObject>();
 
     // ============================================================ DATOS
     private static WeaponData MakeWeapon(string file, string weaponName, WeaponType type, int damage,
-                                         float cooldown, float range, float height, float duration, float speed)
+                                         float cooldown, float range, float height, float duration, float windup)
     {
         WeaponData w = GetOrCreate<WeaponData>(DataDir + "/Weapons", "Weapon_" + file);
         Set(w, "weaponName", weaponName);
@@ -34,7 +34,7 @@ public static partial class ICBuild
         Set(w, "range", range);
         Set(w, "height", height);
         Set(w, "attackDuration", duration);
-        Set(w, "projectileSpeed", speed);
+        Set(w, "windup", windup);
         EditorUtility.SetDirty(w);
         return w;
     }
@@ -54,16 +54,42 @@ public static partial class ICBuild
         return s;
     }
 
+    private static void MakeEnemyData(string file, int health, float speed, float range,
+                                      float windup, float duration, float cooldown, float detection)
+    {
+        EnemyData d = GetOrCreate<EnemyData>(DataDir + "/Enemies", "EnemyData_" + file);
+        Set(d, "maxHealth", health);
+        Set(d, "moveSpeed", speed);
+        Set(d, "attackRange", range);
+        Set(d, "attackWindup", windup);
+        Set(d, "attackDuration", duration);
+        Set(d, "attackCooldown", cooldown);
+        Set(d, "detectionRange", detection);
+        Set(d, "damage", 1);
+        Set(d, "contactDamage", 1);
+        Set(d, "contactInterval", 0.7f);
+        EditorUtility.SetDirty(d);
+        enemyDatas[file] = d;
+    }
+
     private static void BuildData()
     {
-        wDaga = MakeWeapon("Daga", "Daga", WeaponType.Melee, 8, 0.25f, 0.8f, 1.4f, 0.10f, 0f);
+        // Daga: sin cooldown (se puede spamear). Espada: normal. Espada pesada: lenta, con mucho rango y daño.
+        wDaga = MakeWeapon("Daga", "Daga", WeaponType.Melee, 5, 0f, 0.8f, 1.4f, 0.08f, 0f);
         wEspada = MakeWeapon("Espada", "Espada", WeaponType.Melee, 12, 0.45f, 1.3f, 1.4f, 0.12f, 0f);
-        wPesada = MakeWeapon("EspadaPesada", "Espada pesada", WeaponType.Melee, 25, 0.9f, 1.8f, 1.6f, 0.15f, 0f);
-        wArco = MakeWeapon("Arco", "Arco", WeaponType.Bow, 10, 0.6f, 0f, 0f, 0f, 16f);
+        wPesada = MakeWeapon("EspadaPesada", "Espada pesada", WeaponType.Melee, 40, 1.2f, 2.8f, 1.8f, 0.2f, 0.3f);
 
-        // Todos los enemigos comparten las mismas estadísticas (valores por defecto de EnemyData)
-        enemyData = GetOrCreate<EnemyData>(DataDir, "EnemyData_Base");
-        EditorUtility.SetDirty(enemyData);
+        // Cada enemigo con su propio rango y velocidad de ataque
+        //                  archivo            vida vel   rango aviso dur   cd    deteccion
+        enemyDatas.Clear();
+        MakeEnemyData("Enano_Guardian",   40, 2.6f, 0.9f, 0.30f, 0.15f, 0.55f, 7f);
+        MakeEnemyData("Valquiria",        35, 3.3f, 2.4f, 0.35f, 0.15f, 0.60f, 9f);
+        MakeEnemyData("Dragon_Fafnir",    80, 2.3f, 3.0f, 0.45f, 0.20f, 0.80f, 9f);
+        MakeEnemyData("Gaitero_Fantasma", 35, 3.0f, 1.7f, 0.28f, 0.15f, 0.50f, 8f);
+        MakeEnemyData("Bruja",            30, 2.5f, 3.4f, 0.40f, 0.18f, 0.75f, 10f);
+        MakeEnemyData("Perro_Fantasma",   25, 5.0f, 0.8f, 0.18f, 0.12f, 0.35f, 9f);
+        MakeEnemyData("Strigoi",          45, 3.6f, 1.4f, 0.28f, 0.15f, 0.50f, 9f);
+        MakeEnemyData("Iele",             40, 3.2f, 2.8f, 0.35f, 0.15f, 0.60f, 10f);
 
         dropTable = GetOrCreate<DropTable>(DataDir, "Drops_Base");
         Set(dropTable, "coinMin", 1);
@@ -71,22 +97,36 @@ public static partial class ICBuild
         Set(dropTable, "xpAmount", 15);
         Set(dropTable, "weaponDropChance", 0.15f);
         Set(dropTable, "possibleWeapons", new object[] { wDaga, wEspada, wPesada });
-        Set(dropTable, "arrowDropChance", 0.3f);
-        Set(dropTable, "arrowAmount", 3);
+        Set(dropTable, "arrowDropChance", 0f); // sin arcos
         EditorUtility.SetDirty(dropTable);
 
+        // El Vampiro: el más fuerte. Rápido, con mucho rango y 2 de daño por golpe (el dash y la bola de fuego importan).
         vampireData = GetOrCreate<VampireData>(DataDir, "VampireData");
+        Set(vampireData, "moveSpeed", 4.5f);
+        Set(vampireData, "approachMaxTime", 1f);
+        Set(vampireData, "actionCooldown", 0.55f);
+        Set(vampireData, "phase2ActionCooldown", 0.3f);
+        Set(vampireData, "contactDamage", 2);
+        Set(vampireData, "contactInterval", 0.7f);
+        Set(vampireData, "meleeDamage", 2);
+        Set(vampireData, "meleeRange", 3.6f);
+        Set(vampireData, "meleeWindup", 0.35f);
+        Set(vampireData, "meleeDuration", 0.25f);
+        Set(vampireData, "projectileDamage", 2);
+        Set(vampireData, "projectileSpeed", 11f);
+        Set(vampireData, "castWindup", 0.35f);
+        Set(vampireData, "phase2ProjectileCount", 4);
+        Set(vampireData, "projectileInterval", 0.18f);
+        Set(vampireData, "teleportOutTime", 0.4f);
         EditorUtility.SetDirty(vampireData);
 
         shopItems = new[]
         {
-            MakeShopItem("Daga", "Daga", "Ataque rápido y corto. Siempre gratis.", ShopItemType.Weapon, 0, wDaga, 1, 0),
+            MakeShopItem("Daga", "Daga", "Sin espera entre golpes: spamea el ataque.", ShopItemType.Weapon, 0, wDaga, 1, 0),
             MakeShopItem("Espada", "Espada", "Alcance medio, daño medio.", ShopItemType.Weapon, 20, wEspada, 1, 1),
-            MakeShopItem("EspadaPesada", "Espada pesada", "Lenta, pero golpea muy fuerte.", ShopItemType.Weapon, 35, wPesada, 1, 1),
+            MakeShopItem("EspadaPesada", "Espada pesada", "Lenta, pero con mucho alcance y daño.", ShopItemType.Weapon, 35, wPesada, 1, 1),
             MakeShopItem("Pocion", "Poción", "Cura 2 corazones. Se usa con R.", ShopItemType.Potion, 8, null, 1, 1),
-            MakeShopItem("Armadura", "Armadura básica", "+2 corazones de armadura.", ShopItemType.Armor, 25, null, 2, 1),
-            MakeShopItem("Arco", "Arco", "Dispara flechas a distancia.", ShopItemType.Weapon, 30, wArco, 1, 2),
-            MakeShopItem("Flechas", "10 flechas", "Munición para el arco.", ShopItemType.Arrows, 10, null, 10, 2),
+            MakeShopItem("Armadura", "Armadura básica", "Bloquea golpes completos (incluso los dobles del Vampiro).", ShopItemType.Armor, 25, null, 2, 1),
         };
 
         CreateCastleData.Create(); // textos educativos de los 3 castillos
@@ -115,8 +155,6 @@ public static partial class ICBuild
 
     private static void BuildProjectiles()
     {
-        projArrow = MakeProjectile("Proj_Flecha", PrimitiveType.Cube, new Vector3(0.7f, 0.08f, 0.08f),
-                                   new Color(0.85f, 0.75f, 0.5f), 0.2f, 3f, false, true);
         projFire = MakeProjectile("Proj_BolaDeFuego", PrimitiveType.Sphere, new Vector3(0.7f, 0.7f, 0.7f),
                                   new Color(1f, 0.45f, 0.05f), 0.4f, 3f, true, false);
         projBlood = MakeProjectile("Proj_OrbeDeSangre", PrimitiveType.Sphere, new Vector3(0.55f, 0.55f, 0.55f),
@@ -161,8 +199,6 @@ public static partial class ICBuild
                           new Vector3(0.35f, 0.35f, 0.35f), Vector3.zero, new Color(0.3f, 0.6f, 1f));
         pkWeapon = MakePickup("Pickup_Arma", PickupType.Weapon, 1, PrimitiveType.Cube,
                               new Vector3(0.15f, 0.8f, 0.15f), new Vector3(0f, 0f, 35f), new Color(0.85f, 0.85f, 0.95f));
-        pkArrows = MakePickup("Pickup_Flechas", PickupType.Arrows, 3, PrimitiveType.Cube,
-                              new Vector3(0.6f, 0.08f, 0.08f), new Vector3(0f, 0f, 20f), new Color(0.85f, 0.75f, 0.5f));
     }
 
     // ============================================================ JUGADOR
@@ -215,7 +251,6 @@ public static partial class ICBuild
         Set(combat, "enemyLayers", MaskEnemy);
         Set(combat, "groundLayer", MaskGround);
         Set(combat, "attackVisual", attackVisual);
-        Set(combat, "arrowPrefab", projArrow);
 
         root.AddComponent<PlayerMana>();
 
@@ -329,7 +364,7 @@ public static partial class ICBuild
             EnemyController ec = root.AddComponent<EnemyController>();
             Set(ec, "displayName", d.display);
             Set(ec, "castleName", d.castle);
-            Set(ec, "data", enemyData);
+            Set(ec, "data", enemyDatas[d.file]);
             Set(ec, "visual", visual.transform);
             Set(ec, "attackVisual", attackVisual);
             Set(ec, "groundLayer", MaskGround);
@@ -340,7 +375,6 @@ public static partial class ICBuild
             Set(drops, "coinPrefab", pkCoin);
             Set(drops, "xpPrefab", pkXp);
             Set(drops, "weaponPrefab", pkWeapon);
-            Set(drops, "arrowPrefab", pkArrows);
 
             GameObject saved = PrefabUtility.SaveAsPrefabAsset(root, PrefabDir + "/Enemies/" + d.file + ".prefab");
             Object.DestroyImmediate(root);
@@ -356,7 +390,13 @@ public static partial class ICBuild
             Root + "/Prefabs/Enemies/Enemy_base.prefab",
             Root + "/Prefabs/Enemies/Enemy_Base.prefab",
             Root + "/Prefabs/Rooms/ExitDoor.prefab",
-            Root + "/UI/Canvas.prefab"
+            Root + "/UI/Canvas.prefab",
+            // arco y flechas (ya no existen)
+            DataDir + "/Weapons/Weapon_Arco.asset",
+            DataDir + "/Shop/Shop_Arco.asset",
+            DataDir + "/Shop/Shop_Flechas.asset",
+            PrefabDir + "/Items/Pickup_Flechas.prefab",
+            PrefabDir + "/Projectiles/Proj_Flecha.prefab"
         };
         foreach (string path in obsolete)
             if (AssetDatabase.LoadMainAssetAtPath(path) != null) AssetDatabase.DeleteAsset(path);

@@ -18,25 +18,30 @@ public class VampireData : ScriptableObject
     [Range(0.05f, 0.95f)] public float phase2Threshold = 0.5f;
 
     [Header("Movimiento")]
-    public float moveSpeed = 3.5f;
-    public float approachMaxTime = 1.5f;
-    public float actionCooldown = 1.2f;
-    public float phase2ActionCooldown = 0.8f;
+    public float moveSpeed = 4.5f;
+    public float approachMaxTime = 1f;
+    public float actionCooldown = 0.55f;
+    public float phase2ActionCooldown = 0.3f;
+
+    [Header("Contacto")]
+    [Tooltip("Daño al tocar al Vampiro")]
+    public int contactDamage = 2;
+    public float contactInterval = 0.7f;
 
     [Header("Zarpazo (cuerpo a cuerpo)")]
-    public int meleeDamage = 1;
-    public float meleeRange = 1.6f;
-    public float meleeWindup = 0.7f;
-    public float meleeDuration = 0.2f;
+    public int meleeDamage = 2;
+    public float meleeRange = 3.6f;
+    public float meleeWindup = 0.35f;
+    public float meleeDuration = 0.25f;
 
     [Header("Orbe de sangre (a distancia)")]
-    public int projectileDamage = 1;
-    public float projectileSpeed = 7f;
-    public float castWindup = 0.6f;
-    public int phase2ProjectileCount = 3;
-    public float projectileInterval = 0.3f;
+    public int projectileDamage = 2;
+    public float projectileSpeed = 11f;
+    public float castWindup = 0.35f;
+    public int phase2ProjectileCount = 4;
+    public float projectileInterval = 0.18f;
 
     [Header("Teletransporte (fase 2)")]
-    public float teleportOutTime = 0.5f;
+    public float teleportOutTime = 0.4f;
     public float teleportDistance = 3f;
 }

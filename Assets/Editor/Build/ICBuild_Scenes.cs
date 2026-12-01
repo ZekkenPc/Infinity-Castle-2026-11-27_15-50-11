@@ -49,15 +49,7 @@ public static partial class ICBuild
             BuildLobby();
 
             EditorUtility.DisplayProgressBar("Infinity Castle", "Pisos...", 0.6f);
-            BuildFloor(1, "Floor1", "Floor2", "Castle_Neuschwanstein", "Castillo de Neuschwanstein",
-                       new Color(0.45f, 0.62f, 0.85f), new Color(0.62f, 0.64f, 0.7f), new Color(0.85f, 0.8f, 0.6f),
-                       new[] { "Enano_Guardian", "Valquiria", "Enano_Guardian", "Dragon_Fafnir" });
-            BuildFloor(2, "Floor2", "Floor3", "Castle_Edimburgo", "Castillo de Edimburgo",
-                       new Color(0.22f, 0.27f, 0.3f), new Color(0.38f, 0.42f, 0.44f), new Color(0.55f, 0.62f, 0.6f),
-                       new[] { "Gaitero_Fantasma", "Bruja", "Perro_Fantasma", "Gaitero_Fantasma", "Bruja" });
-            BuildFloor(3, "Floor3", "VampireRoom", "Castle_Bran", "Castillo de Bran",
-                       new Color(0.14f, 0.08f, 0.18f), new Color(0.3f, 0.22f, 0.3f), new Color(0.55f, 0.3f, 0.35f),
-                       new[] { "Strigoi", "Iele", "Strigoi", "Iele", "Strigoi", "Iele" });
+            BuildAllFloors();
 
             EditorUtility.DisplayProgressBar("Infinity Castle", "Vampiro y final...", 0.85f);
             BuildVampireRoom();
@@ -445,76 +437,6 @@ public static partial class ICBuild
         Set(npcScript, "playerLayer", MaskPlayer);
 
         SaveScene("Lobby");
-    }
-
-    // ============================================================ PISOS 1 A 3
-    private static void BuildFloor(int floor, string sceneName, string nextScene, string castleFile, string castleFallback,
-                                   Color background, Color stoneColor, Color accentColor, string[] enemyNames)
-    {
-        const float W = 24f;
-        const int steps = 12;
-        const float stepH = 2.6f;
-        float H = steps * stepH + 8f;
-
-        Camera cam = SetupScene(background, 7f);
-
-        Material stone = Mat("Piso" + floor + "_Piedra", stoneColor);
-        Material accent = Mat("Piso" + floor + "_Plataforma", accentColor);
-        Material back = Mat("Piso" + floor + "_Fondo", new Color(background.r * 0.55f, background.g * 0.55f, background.b * 0.55f));
-
-        Block("Suelo", new Vector2(0f, -0.5f), new Vector2(W + 2f, 1f), stone);
-        Block("MuroIzq", new Vector2(-W / 2f - 0.5f, H / 2f), new Vector2(1f, H + 2f), stone);
-        Block("MuroDer", new Vector2(W / 2f + 0.5f, H / 2f), new Vector2(1f, H + 2f), stone);
-        Block("Techo", new Vector2(0f, H + 0.5f), new Vector2(W + 2f, 1f), stone);
-        Decor(PrimitiveType.Cube, "Fondo", new Vector3(0f, H / 2f, 4f), new Vector3(W + 2f, H + 2f, 0.5f), back);
-
-        for (float y = 4f; y < H; y += 8f)
-        {
-            Decor(PrimitiveType.Cylinder, "ColumnaIzq", new Vector3(-W / 2f + 1.4f, y, 1.5f), new Vector3(1f, 4f, 1f), stone);
-            Decor(PrimitiveType.Cylinder, "ColumnaDer", new Vector3(W / 2f - 1.4f, y, 1.5f), new Vector3(1f, 4f, 1f), stone);
-        }
-
-        // Escalera en zigzag: plataformas alternadas izquierda/derecha
-        for (int i = 1; i <= steps; i++)
-        {
-            float y = i * stepH;
-            float x = (i % 2 == 1) ? -4.5f : 4.5f;
-            Block("Plataforma" + i, new Vector2(x, y - 0.25f), new Vector2(7f, 0.5f), accent);
-        }
-
-        // Enemigos repartidos en la subida
-        int count = enemyNames.Length;
-        for (int e = 0; e < count; e++)
-        {
-            int idx = 2 + (e * (steps - 3)) / Mathf.Max(1, count - 1);
-            float px = (idx % 2 == 1) ? -4.5f : 4.5f;
-            float py = idx * stepH;
-            GameObject enemy = Inst(enemyPrefabs[enemyNames[e]], new Vector3(px, py + 1.2f, 0f));
-            enemy.name = enemyNames[e] + "_" + (e + 1);
-        }
-
-        // Puerta hasta arriba (plataforma 12 está a la derecha)
-        ExitDoor door = MakeDoor(new Vector3(5.5f, steps * stepH + 1.25f, 0f), nextScene);
-
-        GameObject player = SpawnPlayer(new Vector3(5f, 1.2f, 0f), "Lobby", true);
-        Follow(cam, player.transform, new Vector2(-W / 2f - 1f, -1f), new Vector2(W / 2f + 1f, H + 1f));
-
-        PauseMenu pause;
-        Canvas hud = BuildHud(player, true, out pause);
-        CastleMemoryPanel memory = BuildCastlePanel(hud.transform);
-        Set(pause, "castlePanel", memory);
-
-        GameObject fmGo = new GameObject("FloorManager");
-        FloorManager fm = fmGo.AddComponent<FloorManager>();
-        Set(fm, "floorNumber", floor);
-        Set(fm, "castle", AssetDatabase.LoadAssetAtPath<CastleData>(DataDir + "/Castles/" + castleFile + ".asset"));
-        Set(fm, "castleName", castleFallback);
-        Set(fm, "memoryPanel", memory);
-        Set(fm, "player", player.GetComponent<PlayerController>());
-        Set(fm, "exitDoor", door);
-        Set(fm, "clearBonusScore", 200);
-
-        SaveScene(sceneName);
     }
 
     // ============================================================ SALA DEL VAMPIRO

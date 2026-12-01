@@ -221,7 +221,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyController
   displayName: Strigoi
   castleName: Castillo de Bran (Rumania)
-  data: {fileID: 11400000, guid: dda59671aa483204bbd8d2bd84b47480, type: 2}
+  data: {fileID: 11400000, guid: ec9d6f9d5c6472d42889a82e526ccc84, type: 2}
   visual: {fileID: 3425432763594754182}
   attackVisual: {fileID: 4460305384740336557}
   groundLayer:
@@ -248,7 +248,7 @@ MonoBehaviour:
   coinPrefab: {fileID: 4959951031428600667, guid: b0008329004910145a18624c3271ba35, type: 3}
   xpPrefab: {fileID: 8434260960127673460, guid: f6d13eabd25377b40878d177878b5357, type: 3}
   weaponPrefab: {fileID: 7332396286311949824, guid: c46f50b4310cefc4d9e2f99472cbdea9, type: 3}
-  arrowPrefab: {fileID: 3599846886935698137, guid: 038556f7c04ac2c4aabb233899561773, type: 3}
+  arrowPrefab: {fileID: 0}
 --- !u!1 &4460305384740336557
 GameObject:
   m_ObjectHideFlags: 0

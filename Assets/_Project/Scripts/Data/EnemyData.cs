@@ -33,6 +33,12 @@ public class EnemyData : ScriptableObject
     public float attackDuration = 0.2f;
     public float attackCooldown = 1.2f;
 
+    [Header("Contacto")]
+    [Tooltip("Daño al tocar al jugador (sin atacar)")]
+    public int contactDamage = 1;
+    [Tooltip("Segundos mínimos entre daños por contacto")]
+    public float contactInterval = 0.7f;
+
     [Header("Reacción al daño")]
     public float hurtTime = 0.25f;
     public Vector2 knockback = new Vector2(3f, 3f);

@@ -14,9 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   weaponName: Espada pesada
   type: 0
-  damage: 25
-  cooldown: 0.9
-  range: 1.8
-  height: 1.6
-  attackDuration: 0.15
+  damage: 40
+  cooldown: 1.2
+  range: 2.8
+  height: 1.8
+  windup: 0.3
+  attackDuration: 0.2
   projectileSpeed: 0

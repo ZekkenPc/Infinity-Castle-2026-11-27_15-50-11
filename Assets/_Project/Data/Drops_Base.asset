@@ -20,5 +20,5 @@ MonoBehaviour:
   - {fileID: 11400000, guid: f061b2606ad5fc44f9db0ce6558192a0, type: 2}
   - {fileID: 11400000, guid: c1e1d12ed02459f4e988a6e8debf3434, type: 2}
   - {fileID: 11400000, guid: e86c796f5cd6305409e0a2f9c2465097, type: 2}
-  arrowDropChance: 0.3
+  arrowDropChance: 0
   arrowAmount: 3
