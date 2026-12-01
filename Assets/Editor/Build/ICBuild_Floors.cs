@@ -237,15 +237,18 @@ public static partial class ICBuild
         float mid = (spec.xMin + spec.xMax) / 2f;
         float h = spec.ceil;
 
-        Block("Suelo", new Vector2(mid, -0.5f), new Vector2(width + 2f, 1f), kStone);
-        Block("MuroIzq", new Vector2(spec.xMin - 0.5f, h / 2f), new Vector2(1f, h + 2f), kStone);
-        Block("MuroDer", new Vector2(spec.xMax + 0.5f, h / 2f), new Vector2(1f, h + 2f), kStone);
-        Block("Techo", new Vector2(mid, h + 0.5f), new Vector2(width + 2f, 1f), kStone);
+        // Piedra medieval (textura repetida según el tamaño) con el color de este piso
+        stoneMode = true;
+        WallBlock("Suelo", new Vector2(mid, -0.5f), new Vector2(width + 2f, 1f), kStone);
+        WallBlock("MuroIzq", new Vector2(spec.xMin - 0.5f, h / 2f), new Vector2(1f, h + 2f), kStone);
+        WallBlock("MuroDer", new Vector2(spec.xMax + 0.5f, h / 2f), new Vector2(1f, h + 2f), kStone);
+        WallBlock("Techo", new Vector2(mid, h + 0.5f), new Vector2(width + 2f, 1f), kStone);
         Decor(PrimitiveType.Cube, "Fondo", new Vector3(mid, h / 2f, 4f), new Vector3(width + 2f, h + 2f, 0.5f), back);
         for (float x = spec.xMin + 3f; x < spec.xMax; x += 8f)
-            Decor(PrimitiveType.Cylinder, "ColumnaFondo", new Vector3(x, h / 2f, 2.8f), new Vector3(0.8f, h / 2f, 0.8f), kStone);
+            BackgroundColumn("ColumnaFondo", x, 0f, h, 2.8f, 0.8f, kStone);
 
         spec.build();
+        stoneMode = false;
 
         ExitDoor door = MakeDoor(new Vector3(spec.doorX, spec.doorY + 1.25f, 0f), nextScene);
 

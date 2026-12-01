@@ -11,7 +11,9 @@ public class PlayerCombat : MonoBehaviour
 {
     [SerializeField] private WeaponData weapon;
     [SerializeField] private LayerMask enemyLayers;
-    [Tooltip("Cubo sin collider que muestra el golpe (desactivado al inicio)")]
+    [Tooltip("Tajo visual (media luna). Si está asignado, reemplaza al cubo de ataque.")]
+    [SerializeField] private SlashEffect slashEffect;
+    [Tooltip("Cubo sin collider que muestra el golpe (solo si no hay tajo)")]
     [SerializeField] private GameObject attackVisual;
 
     [Header("Arco")]
@@ -132,6 +134,15 @@ public class PlayerCombat : MonoBehaviour
 
     private IEnumerator ShowAttack(Vector2 center, Vector2 size)
     {
+        if (slashEffect != null)
+        {
+            IsAttacking = true;
+            slashEffect.Play(center, size, player.FacingRight);
+            yield return new WaitForSeconds(weapon.attackDuration);
+            IsAttacking = false;
+            yield break;
+        }
+
         if (attackVisual == null) yield break;
 
         IsAttacking = true;

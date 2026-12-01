@@ -1,10 +1,13 @@
+using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public enum PickupType { Coin, Xp, Weapon, Arrows }
 
 /// <summary>
 /// Objeto recogible: moneda, XP o arma. Cae al suelo, gira, y se recoge al acercarse.
 /// Las monedas y la XP son atraídas hacia el jugador (efecto imán).
+/// Las armas NO se recogen solas: al pararse encima aparece su nombre y "F para recoger".
 /// La detección usa consultas de física, por lo que el objeto puede estar en una
 /// capa "Pickup" que solo colisione con el suelo.
 /// </summary>
@@ -30,6 +33,14 @@ public class Pickup : MonoBehaviour
     [SerializeField] private Transform visual;
     [SerializeField] private float spinSpeed = 120f;
 
+    [Header("Armas: recoger con F")]
+    [SerializeField] private float weaponPromptRadius = 1.1f;
+    [SerializeField] private float promptHeight = 1.3f;
+    [SerializeField] private float promptSize = 3.2f;
+
+    private InputAction pickupAction;
+    private TextMeshPro prompt;
+
     private Rigidbody2D rb;
     private float age;
     private bool collected;
@@ -39,6 +50,55 @@ public class Pickup : MonoBehaviour
     {
         rb = GetComponent<Rigidbody2D>();
         baseGravity = rb.gravityScale;
+
+        if (type == PickupType.Weapon)
+        {
+            pickupAction = new InputAction("Pickup", InputActionType.Button);
+            pickupAction.AddBinding("<Keyboard>/f");
+            pickupAction.AddBinding("<Gamepad>/buttonNorth");
+            prompt = CreatePrompt();
+        }
+    }
+
+    private void OnEnable() => pickupAction?.Enable();
+    private void OnDisable() => pickupAction?.Disable();
+
+    /// <summary>Texto flotante sobre el arma (se crea en tiempo de ejecución).</summary>
+    private TextMeshPro CreatePrompt()
+    {
+        GameObject go = new GameObject("AvisoRecoger");
+        go.transform.SetParent(transform, false);
+        go.transform.localPosition = new Vector3(0f, promptHeight, -0.8f);
+
+        TextMeshPro t = go.AddComponent<TextMeshPro>();
+        if (TMP_Settings.defaultFontAsset != null) t.font = TMP_Settings.defaultFontAsset;
+        t.fontSize = promptSize;
+        t.alignment = TextAlignmentOptions.Center;
+        t.textWrappingMode = TextWrappingModes.NoWrap;
+        t.outlineWidth = 0.2f;
+        t.outlineColor = new Color32(0, 0, 0, 255);
+        t.rectTransform.sizeDelta = new Vector2(6f, 2f);
+        go.SetActive(false);
+        return t;
+    }
+
+    /// <summary>Armas: aviso con el nombre y se recogen solo al presionar F.</summary>
+    private void UpdateWeaponPrompt()
+    {
+        Collider2D hit = Physics2D.OverlapCircle(transform.position, weaponPromptRadius, playerLayer);
+        bool near = hit != null && IsPlayerAlive(hit) && weapon != null;
+
+        if (prompt != null)
+        {
+            if (near && !prompt.gameObject.activeSelf)
+                prompt.text = $"<color=#FFD24A>{weapon.weaponName}</color>\n<size=75%>F para recoger</size>";
+            prompt.gameObject.SetActive(near);
+            // El texto no gira con el arma ni se voltea
+            prompt.transform.rotation = Quaternion.identity;
+        }
+
+        if (near && pickupAction != null && pickupAction.WasPressedThisFrame())
+            Collect(hit);
     }
 
     private void Update()
@@ -48,6 +108,12 @@ public class Pickup : MonoBehaviour
 
         age += Time.deltaTime;
         if (age < collectDelay || collected) return;
+
+        if (type == PickupType.Weapon)
+        {
+            UpdateWeaponPrompt();
+            return; // sin imán ni recogida automática
+        }
 
         // ¿El jugador está lo bastante cerca para recogerlo?
         Collider2D hit = Physics2D.OverlapCircle(transform.position, collectRadius, playerLayer);

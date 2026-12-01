@@ -270,6 +270,7 @@ public static partial class ICBuild
         go.layer = LGround;
         BoxCollider2D box = go.AddComponent<BoxCollider2D>();
         box.size = Vector2.one;
+        if (stoneMode) MakeStone(go); // piedra medieval con el mismo color
         return go;
     }
 
@@ -277,6 +278,7 @@ public static partial class ICBuild
     {
         GameObject go = Prim(type, objName, parent, Vector3.zero, scale, mat);
         go.transform.position = pos;
+        if (stoneMode && type == PrimitiveType.Cube) MakeStone(go);
         return go;
     }
 

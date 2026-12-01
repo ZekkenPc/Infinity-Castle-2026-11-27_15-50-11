@@ -83,7 +83,6 @@ public static partial class ICBuild
         //                  archivo            vida vel   rango aviso dur   cd    deteccion
         enemyDatas.Clear();
         MakeEnemyData("Enano_Guardian",   40, 2.6f, 0.9f, 0.30f, 0.15f, 0.55f, 7f);
-        MakeEnemyData("Valquiria",        35, 3.3f, 2.4f, 0.35f, 0.15f, 0.60f, 9f);
         MakeEnemyData("Dragon_Fafnir",    80, 2.3f, 3.0f, 0.45f, 0.20f, 0.80f, 9f);
         MakeEnemyData("Gaitero_Fantasma", 35, 3.0f, 1.7f, 0.28f, 0.15f, 0.50f, 8f);
         MakeEnemyData("Bruja",            30, 2.5f, 3.4f, 0.40f, 0.18f, 0.75f, 10f);
@@ -237,9 +236,15 @@ public static partial class ICBuild
         groundCheck.transform.SetParent(root.transform, false);
         groundCheck.transform.localPosition = new Vector3(0f, -0.95f, 0f);
 
-        GameObject attackVisual = Prim(PrimitiveType.Cube, "AttackVisual", root.transform, Vector3.zero, Vector3.one,
-                                       Mat("AtaqueJugador", new Color(1f, 1f, 0.6f)));
-        attackVisual.SetActive(false);
+        // Tajo estilo media luna (reemplaza al cubo de ataque); sin sprite, el cubo de antes
+        SlashEffect slash = BuildSlash(root.transform);
+        GameObject attackVisual = null;
+        if (slash == null)
+        {
+            attackVisual = Prim(PrimitiveType.Cube, "AttackVisual", root.transform, Vector3.zero, Vector3.one,
+                                Mat("AtaqueJugador", new Color(1f, 1f, 0.6f)));
+            attackVisual.SetActive(false);
+        }
 
         Health health = root.AddComponent<Health>();
         Set(health, "maxHealth", 5);
@@ -257,6 +262,7 @@ public static partial class ICBuild
         Set(combat, "enemyLayers", MaskEnemy);
         Set(combat, "groundLayer", MaskGround);
         Set(combat, "attackVisual", attackVisual);
+        Set(combat, "slashEffect", slash);
 
         root.AddComponent<PlayerMana>();
 
@@ -307,8 +313,6 @@ public static partial class ICBuild
         {
             new EnemyDef("Enano_Guardian", "Enano guardián", CNeu, PrimitiveType.Capsule, new Vector3(1.0f, 0.6f, 1.0f),
                          new Vector2(1.0f, 1.2f), new Color(0.55f, 0.35f, 0.15f)),
-            new EnemyDef("Valquiria", "Valquiria", CNeu, PrimitiveType.Capsule, new Vector3(0.6f, 0.95f, 0.6f),
-                         new Vector2(0.6f, 1.9f), new Color(0.60f, 0.75f, 0.95f)),
             new EnemyDef("Dragon_Fafnir", "Dragón (Fafnir)", CNeu, PrimitiveType.Cube, new Vector3(1.8f, 1.4f, 1.0f),
                          new Vector2(1.8f, 1.4f), new Color(0.20f, 0.60f, 0.25f), true),
 
@@ -422,7 +426,10 @@ public static partial class ICBuild
             DataDir + "/Shop/Shop_Arco.asset",
             DataDir + "/Shop/Shop_Flechas.asset",
             PrefabDir + "/Items/Pickup_Flechas.prefab",
-            PrefabDir + "/Projectiles/Proj_Flecha.prefab"
+            PrefabDir + "/Projectiles/Proj_Flecha.prefab",
+            // la Valquiria ya no es enemiga: ahora es la NPC del lobby
+            PrefabDir + "/Enemies/Valquiria.prefab",
+            DataDir + "/Enemies/EnemyData_Valquiria.asset"
         };
         foreach (string path in obsolete)
             if (AssetDatabase.LoadMainAssetAtPath(path) != null) AssetDatabase.DeleteAsset(path);

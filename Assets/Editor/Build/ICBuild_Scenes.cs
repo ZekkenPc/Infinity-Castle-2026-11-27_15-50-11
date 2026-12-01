@@ -286,14 +286,16 @@ public static partial class ICBuild
         Material floor = Mat("TutorialSuelo", new Color(0.22f, 0.20f, 0.25f));
         Material back = Mat("TutorialFondo", new Color(0.12f, 0.11f, 0.17f));
 
-        Block("Suelo", new Vector2(20f, -0.5f), new Vector2(62f, 1f), floor);
-        Block("MuroIzq", new Vector2(-10.5f, 6f), new Vector2(1f, 14f), wall);
-        Block("MuroDer", new Vector2(50.5f, 6f), new Vector2(1f, 14f), wall);
-        Block("Techo", new Vector2(20f, 13.5f), new Vector2(62f, 1f), wall);
+        stoneMode = true; // piedra medieval con los mismos colores
+        WallBlock("Suelo", new Vector2(20f, -0.5f), new Vector2(62f, 1f), floor);
+        WallBlock("MuroIzq", new Vector2(-10.5f, 6f), new Vector2(1f, 14f), wall);
+        WallBlock("MuroDer", new Vector2(50.5f, 6f), new Vector2(1f, 14f), wall);
+        WallBlock("Techo", new Vector2(20f, 13.5f), new Vector2(62f, 1f), wall);
         Block("Obstaculo", new Vector2(10f, 0.8f), new Vector2(1.5f, 1.6f), wall);
         Decor(PrimitiveType.Cube, "Fondo", new Vector3(20f, 6f, 4f), new Vector3(62f, 14f, 0.5f), back);
         for (float x = -6f; x < 50f; x += 8f)
-            Decor(PrimitiveType.Cylinder, "Columna", new Vector3(x, 4f, 2f), new Vector3(0.9f, 4f, 0.9f), wall);
+            BackgroundColumn("Columna", x, 0f, 8f, 2f, 0.9f, wall);
+        stoneMode = false;
 
         GameObject respawn = Marker("PuntoInicio", new Vector3(-6f, 0.9f, 0f));
         GameObject player = SpawnPlayer(new Vector3(-6f, 0.9f, 0f), "", false, respawn.transform);
@@ -397,12 +399,16 @@ public static partial class ICBuild
         Decor(PrimitiveType.Cube, "Mostrador", new Vector3(-6.5f, 0.6f, 1.2f), new Vector3(5f, 1.2f, 0.8f), wood);
         GameObject npc = new GameObject("Tabernera");
         npc.transform.position = new Vector3(-6.5f, 0.9f, 2.2f);
-        Prim(PrimitiveType.Capsule, "Cuerpo", npc.transform, Vector3.zero, new Vector3(0.8f, 0.9f, 0.8f),
-             Mat("Tabernera", new Color(0.85f, 0.4f, 0.55f)));
-        Prim(PrimitiveType.Sphere, "Cabeza", npc.transform, new Vector3(0f, 0.65f, 0f), new Vector3(0.45f, 0.45f, 0.45f),
-             Mat("JugadorCabeza", new Color(0.95f, 0.8f, 0.6f)));
-        WorldText("Nombre", new Vector3(-6.5f, 3.2f, 0f), "Tabernera", 5f, Gold);
-        TextMeshPro prompt = WorldText("Aviso_F", new Vector3(-6.5f, 2.6f, -0.5f), "F: Hablar", 4f, Color.white);
+        // La Valquiria (Models/Static/Valquiria), del tamaño de los demás personajes y con los pies en el suelo
+        if (!TryAddValkyrie(npc.transform, 1.8f * CharacterVisualScale, -0.9f))
+        {
+            Prim(PrimitiveType.Capsule, "Cuerpo", npc.transform, Vector3.zero, new Vector3(0.8f, 0.9f, 0.8f),
+                 Mat("Tabernera", new Color(0.85f, 0.4f, 0.55f)));
+            Prim(PrimitiveType.Sphere, "Cabeza", npc.transform, new Vector3(0f, 0.65f, 0f), new Vector3(0.45f, 0.45f, 0.45f),
+                 Mat("JugadorCabeza", new Color(0.95f, 0.8f, 0.6f)));
+        }
+        WorldText("Nombre", new Vector3(-6.5f, 3.6f, 0f), "Tabernera", 5f, Gold);
+        TextMeshPro prompt = WorldText("Aviso_F", new Vector3(-6.5f, 3.05f, -0.5f), "F: Hablar", 4f, Color.white);
 
         // Mercancía (aparece tras la primera muerte)
         GameObject goods = new GameObject("Mercancia");
@@ -453,15 +459,17 @@ public static partial class ICBuild
         Material back = Mat("VampiroFondo", new Color(0.1f, 0.05f, 0.13f));
         Material accent = Mat("VampiroPlataforma", new Color(0.45f, 0.25f, 0.32f));
 
-        Block("Suelo", new Vector2(0f, -0.5f), new Vector2(32f, 1f), stone);
-        Block("MuroIzq", new Vector2(-15.5f, 7f), new Vector2(1f, 16f), stone);
-        Block("MuroDer", new Vector2(15.5f, 7f), new Vector2(1f, 16f), stone);
-        Block("Techo", new Vector2(0f, 14.5f), new Vector2(32f, 1f), stone);
+        stoneMode = true; // piedra medieval con los mismos colores
+        WallBlock("Suelo", new Vector2(0f, -0.5f), new Vector2(32f, 1f), stone);
+        WallBlock("MuroIzq", new Vector2(-15.5f, 7f), new Vector2(1f, 16f), stone);
+        WallBlock("MuroDer", new Vector2(15.5f, 7f), new Vector2(1f, 16f), stone);
+        WallBlock("Techo", new Vector2(0f, 14.5f), new Vector2(32f, 1f), stone);
         Block("RepisaIzq", new Vector2(-8f, 3.2f), new Vector2(4f, 0.5f), accent);
         Block("RepisaDer", new Vector2(8f, 3.2f), new Vector2(4f, 0.5f), accent);
         Decor(PrimitiveType.Cube, "Fondo", new Vector3(0f, 7f, 4f), new Vector3(32f, 16f, 0.5f), back);
         for (float x = -12f; x <= 12f; x += 6f)
-            Decor(PrimitiveType.Cylinder, "Columna", new Vector3(x, 5f, 2f), new Vector3(1.1f, 5f, 1.1f), stone);
+            BackgroundColumn("Columna", x, 0f, 10f, 2f, 1.1f, stone);
+        stoneMode = false;
 
         Transform left = Marker("LimiteIzq", new Vector3(-13f, 0f, 0f)).transform;
         Transform right = Marker("LimiteDer", new Vector3(13f, 0f, 0f)).transform;

@@ -20,6 +20,7 @@ using UnityEngine;
 public class CharacterModelImporter : AssetPostprocessor
 {
     public const string ModelsRoot = "Assets/_Project/Models/";
+    public const string StaticFolder = "Static";
     /// <summary>Cambia este valor al modificar la configuración: el constructor reimporta el FBX si no coincide.</summary>
     public const string ImporterVersion = "CharacterModelImporter v3";
 
@@ -79,7 +80,10 @@ public class CharacterModelImporter : AssetPostprocessor
                 !assetPath.EndsWith(".fbx", System.StringComparison.OrdinalIgnoreCase)) return null;
             string rest = assetPath.Substring(ModelsRoot.Length);
             int slash = rest.IndexOf('/');
-            return slash > 0 ? rest.Substring(0, slash) : null;
+            if (slash <= 0) return null;
+            string name = rest.Substring(0, slash);
+            // Models/Static/...: objetos sin esqueleto (pilares, ladrillos, NPC quietos); no son Humanoid
+            return name == StaticFolder ? null : name;
         }
     }
 
