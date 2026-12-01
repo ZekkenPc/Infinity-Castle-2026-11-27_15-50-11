@@ -125,8 +125,13 @@ public static partial class ICBuild
         return cam;
     }
 
+    /// <summary>Acercamiento de la cámara en las escenas con jugador (2 = se ve la mitad del área, todo al doble).</summary>
+    private const float GameplayZoom = 2f;
+
     private static void Follow(Camera cam, Transform target, Vector2 min, Vector2 max)
     {
+        cam.orthographicSize /= GameplayZoom;
+
         CameraFollow2D follow = cam.gameObject.AddComponent<CameraFollow2D>();
         Set(follow, "target", target);
         Set(follow, "useBounds", true);

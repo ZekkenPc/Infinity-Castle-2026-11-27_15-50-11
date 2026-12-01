@@ -33,8 +33,19 @@ public static partial class ICBuild
         hl.childControlHeight = false;
         hl.childForceExpandWidth = false;
         hl.childForceExpandHeight = false;
-        Image heart = Img("PlantillaCorazon", hearts, new Color(0.9f, 0.1f, 0.15f));
-        heart.rectTransform.sizeDelta = new Vector2(44f, 44f);
+        // Corazón de pixel art (16x16) a 48 px = x3 exacto en 1080p: cada pixel queda cuadrado y nítido
+        Sprite heartFull = PixelSprite(UiDir + "/Corazon_Lleno.png");
+        Sprite heartEmpty = PixelSprite(UiDir + "/Corazon_Vacio.png");
+        bool pixelHearts = heartFull != null && heartEmpty != null;
+
+        Image heart = Img("PlantillaCorazon", hearts, pixelHearts ? Color.white : new Color(0.9f, 0.1f, 0.15f));
+        if (pixelHearts)
+        {
+            heart.sprite = heartFull;
+            heart.preserveAspect = true;
+            hl.spacing = 3f; // 1 pixel del dibujo
+        }
+        heart.rectTransform.sizeDelta = pixelHearts ? new Vector2(48f, 48f) : new Vector2(44f, 44f);
         heart.gameObject.SetActive(false);
 
         // Maná
@@ -78,6 +89,11 @@ public static partial class ICBuild
         Set(hud, "playerCombat", player.GetComponent<PlayerCombat>());
         Set(hud, "heartsContainer", hearts);
         Set(hud, "heartTemplate", heart);
+        if (pixelHearts)
+        {
+            Set(hud, "fullSprite", heartFull);
+            Set(hud, "emptySprite", heartEmpty);
+        }
         Set(hud, "attemptText", attempt);
         Set(hud, "scoreText", score);
         Set(hud, "coinsText", coins);

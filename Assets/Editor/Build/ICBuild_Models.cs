@@ -21,6 +21,13 @@ public static partial class ICBuild
     // Los modelos humanoides miran a +Z; girado 90° mira a +X (derecha), que es "mirar a la derecha"
     private const float ModelYaw = 90f;
 
+    /// <summary>
+    /// Tamaño de los personajes respecto a su collider (1.5 = 50 % más grandes). Solo cambia lo que se ve:
+    /// los colliders siguen igual para que los saltos y los pisos (calculados al centímetro) no cambien.
+    /// Los pies siguen apoyados en la base del collider.
+    /// </summary>
+    private const float CharacterVisualScale = 1.5f;
+
     private static string ModelPath(string name) => $"{ModelsDir}/{name}/{name}.fbx";
 
     /// <summary>Jugador: alto 1.8 como su CapsuleCollider2D (centrado en la raíz).</summary>
@@ -51,7 +58,7 @@ public static partial class ICBuild
 
         GameObject model = (GameObject)PrefabUtility.InstantiatePrefab(fbx);
         model.transform.SetParent(holder.transform, false);
-        FitModel(model, height, feetY);
+        FitModel(model, height * CharacterVisualScale, feetY);
 
         // El cuerpo (primer renderer) es el que los scripts tiñen al avisar o recibir daño
         Material mat = ModelMaterial(name);

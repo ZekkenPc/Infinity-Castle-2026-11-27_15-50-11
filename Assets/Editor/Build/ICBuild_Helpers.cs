@@ -145,6 +145,33 @@ public static partial class ICBuild
         return whiteSprite;
     }
 
+    /// <summary>
+    /// Sprite de pixel art: filtro Point (pixeles marcados, sin difuminar), sin compresión ni mipmaps.
+    /// </summary>
+    private static Sprite PixelSprite(string path, float pixelsPerUnit = 16f)
+    {
+        TextureImporter importer = AssetImporter.GetAtPath(path) as TextureImporter;
+        if (importer == null) return null;
+
+        bool changed = importer.textureType != TextureImporterType.Sprite ||
+                       importer.filterMode != FilterMode.Point ||
+                       importer.textureCompression != TextureImporterCompression.Uncompressed ||
+                       importer.mipmapEnabled ||
+                       !Mathf.Approximately(importer.spritePixelsPerUnit, pixelsPerUnit);
+        if (changed)
+        {
+            importer.textureType = TextureImporterType.Sprite;
+            importer.spriteImportMode = SpriteImportMode.Single;
+            importer.filterMode = FilterMode.Point;
+            importer.textureCompression = TextureImporterCompression.Uncompressed;
+            importer.mipmapEnabled = false;
+            importer.alphaIsTransparency = true;
+            importer.spritePixelsPerUnit = pixelsPerUnit;
+            importer.SaveAndReimport();
+        }
+        return AssetDatabase.LoadAssetAtPath<Sprite>(path);
+    }
+
     // ------------------------------------------------------------ asignar campos serializados
     private static void Set(Object target, string field, object value)
     {

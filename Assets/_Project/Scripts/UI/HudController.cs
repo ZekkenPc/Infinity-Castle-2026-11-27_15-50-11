@@ -20,6 +20,9 @@ public class HudController : MonoBehaviour
     [SerializeField] private Image heartTemplate;
     [SerializeField] private Color fullColor = new Color(0.9f, 0.1f, 0.15f);
     [SerializeField] private Color emptyColor = new Color(0.25f, 0.25f, 0.25f);
+    [Tooltip("Pixel art: si se asignan, se cambia de imagen en lugar de teñir el color")]
+    [SerializeField] private Sprite fullSprite;
+    [SerializeField] private Sprite emptySprite;
 
     [Header("Textos")]
     [SerializeField] private TMP_Text attemptText;
@@ -105,8 +108,17 @@ public class HudController : MonoBehaviour
 
         if (hearts.Count != max) BuildHearts(max);
 
+        bool useSprites = fullSprite != null && emptySprite != null;
         for (int i = 0; i < hearts.Count; i++)
-            hearts[i].color = i < current ? fullColor : emptyColor;
+        {
+            bool full = i < current;
+            if (useSprites)
+            {
+                hearts[i].sprite = full ? fullSprite : emptySprite;
+                hearts[i].color = Color.white;
+            }
+            else hearts[i].color = full ? fullColor : emptyColor;
+        }
     }
 
     private void BuildHearts(int max)
