@@ -25,7 +25,7 @@ public static partial class ICBuild
 
         // Corazones
         RectTransform hearts = Rt("Corazones", root);
-        Pos(hearts, TL, new Vector2(30f, -24f), new Vector2(420f, 48f));
+        Pos(hearts, TL, new Vector2(32f, -28f), new Vector2(560f, 64f));
         HorizontalLayoutGroup hl = hearts.gameObject.AddComponent<HorizontalLayoutGroup>();
         hl.spacing = 6f;
         hl.childAlignment = TextAnchor.UpperLeft;
@@ -33,7 +33,7 @@ public static partial class ICBuild
         hl.childControlHeight = false;
         hl.childForceExpandWidth = false;
         hl.childForceExpandHeight = false;
-        // Corazón de pixel art (16x16) a 48 px = x3 exacto en 1080p: cada pixel queda cuadrado y nítido
+        // Corazón de pixel art (16x16) a 64 px = x4 exacto en 1080p: cada pixel queda cuadrado y nítido
         Sprite heartFull = PixelSprite(UiDir + "/Corazon_Lleno.png");
         Sprite heartEmpty = PixelSprite(UiDir + "/Corazon_Vacio.png");
         bool pixelHearts = heartFull != null && heartEmpty != null;
@@ -43,36 +43,36 @@ public static partial class ICBuild
         {
             heart.sprite = heartFull;
             heart.preserveAspect = true;
-            hl.spacing = 3f; // 1 pixel del dibujo
+            hl.spacing = 4f; // 1 pixel del dibujo
         }
-        heart.rectTransform.sizeDelta = pixelHearts ? new Vector2(48f, 48f) : new Vector2(44f, 44f);
+        heart.rectTransform.sizeDelta = pixelHearts ? new Vector2(64f, 64f) : new Vector2(58f, 58f);
         heart.gameObject.SetActive(false);
 
         // Maná
         Image manaBg = Img("ManaFondo", root, new Color(0f, 0f, 0f, 0.6f));
-        Pos(manaBg.rectTransform, TL, new Vector2(30f, -82f), new Vector2(300f, 22f));
+        Pos(manaBg.rectTransform, TL, new Vector2(32f, -104f), new Vector2(420f, 30f));
         Image manaFill = Img("ManaRelleno", manaBg.transform, new Color(0.25f, 0.5f, 1f));
-        Stretch(manaFill.rectTransform, 2f, 2f, 2f, 2f);
+        Stretch(manaFill.rectTransform, 3f, 3f, 3f, 3f);
         manaFill.type = Image.Type.Filled;
         manaFill.fillMethod = Image.FillMethod.Horizontal;
         manaFill.fillOrigin = 0;
         manaFill.fillAmount = 1f;
-        TextMeshProUGUI manaText = HudText(root, "ManaTexto", "Maná: 100/100", TL, new Vector2(340f, -80f), 320f, 22f, TextAlignmentOptions.Left);
+        TextMeshProUGUI manaText = HudText(root, "ManaTexto", "Maná: 100/100", TL, new Vector2(466f, -101f), 420f, 30f, TextAlignmentOptions.Left);
 
         // Columna izquierda
-        TextMeshProUGUI weapon = HudText(root, "Arma", "Arma: ninguna", TL, new Vector2(30f, -112f), 700f, 24f, TextAlignmentOptions.Left);
-        TextMeshProUGUI potions = HudText(root, "Pociones", "Pociones: 0 (R)", TL, new Vector2(30f, -142f), 700f, 24f, TextAlignmentOptions.Left);
-        TextMeshProUGUI armor = HudText(root, "Armadura", "Armadura: 0", TL, new Vector2(30f, -172f), 700f, 24f, TextAlignmentOptions.Left);
-        TextMeshProUGUI abilities = HudText(root, "Habilidades", "Movilidad: ninguna", TL, new Vector2(30f, -202f), 900f, 24f, TextAlignmentOptions.Left);
+        TextMeshProUGUI weapon = HudText(root, "Arma", "Arma: ninguna", TL, new Vector2(32f, -148f), 900f, 32f, TextAlignmentOptions.Left);
+        TextMeshProUGUI potions = HudText(root, "Pociones", "Pociones: 0 (R)", TL, new Vector2(32f, -188f), 900f, 32f, TextAlignmentOptions.Left);
+        TextMeshProUGUI armor = HudText(root, "Armadura", "Armadura: 0", TL, new Vector2(32f, -228f), 900f, 32f, TextAlignmentOptions.Left);
+        TextMeshProUGUI abilities = HudText(root, "Habilidades", "Movilidad: ninguna", TL, new Vector2(32f, -268f), 1100f, 32f, TextAlignmentOptions.Left);
 
         // Columna derecha
-        TextMeshProUGUI attempt = HudText(root, "Intento", "Intento: 1", TR, new Vector2(-30f, -24f), 520f, 28f, TextAlignmentOptions.Right);
-        TextMeshProUGUI score = HudText(root, "Puntaje", "Puntaje: 0", TR, new Vector2(-30f, -58f), 520f, 28f, TextAlignmentOptions.Right);
-        TextMeshProUGUI coins = HudText(root, "Monedas", "Monedas: 0", TR, new Vector2(-30f, -92f), 520f, 28f, TextAlignmentOptions.Right);
-        TextMeshProUGUI xp = HudText(root, "XP", "XP: 0", TR, new Vector2(-30f, -126f), 520f, 28f, TextAlignmentOptions.Right);
+        TextMeshProUGUI attempt = HudText(root, "Intento", "Intento: 1", TR, new Vector2(-32f, -28f), 700f, 38f, TextAlignmentOptions.Right);
+        TextMeshProUGUI score = HudText(root, "Puntaje", "Puntaje: 0", TR, new Vector2(-32f, -74f), 700f, 38f, TextAlignmentOptions.Right);
+        TextMeshProUGUI coins = HudText(root, "Monedas", "Monedas: 0", TR, new Vector2(-32f, -120f), 700f, 38f, TextAlignmentOptions.Right);
+        TextMeshProUGUI xp = HudText(root, "XP", "XP: 0", TR, new Vector2(-32f, -166f), 700f, 38f, TextAlignmentOptions.Right);
 
         // Aviso
-        TextMeshProUGUI message = HudText(root, "Aviso", "", BC, new Vector2(0f, 150f), 1500f, 38f, TextAlignmentOptions.Center);
+        TextMeshProUGUI message = HudText(root, "Aviso", "", BC, new Vector2(0f, 160f), 1700f, 46f, TextAlignmentOptions.Center);
         message.color = Gold;
         message.gameObject.SetActive(false);
 
@@ -113,8 +113,8 @@ public static partial class ICBuild
 
         if (withFloorInfo)
         {
-            TextMeshProUGUI floorText = HudText(root, "Piso", "Piso", TR, new Vector2(-30f, -160f), 900f, 28f, TextAlignmentOptions.Right);
-            TextMeshProUGUI enemies = HudText(root, "Enemigos", "Enemigos: 0/0", TR, new Vector2(-30f, -194f), 520f, 28f, TextAlignmentOptions.Right);
+            TextMeshProUGUI floorText = HudText(root, "Piso", "Piso", TR, new Vector2(-32f, -212f), 1100f, 38f, TextAlignmentOptions.Right);
+            TextMeshProUGUI enemies = HudText(root, "Enemigos", "Enemigos: 0/0", TR, new Vector2(-32f, -258f), 700f, 38f, TextAlignmentOptions.Right);
             FloorHud fh = canvas.gameObject.AddComponent<FloorHud>();
             Set(fh, "floorText", floorText);
             Set(fh, "enemiesText", enemies);
@@ -268,10 +268,10 @@ public static partial class ICBuild
 
         TextMeshProUGUI title = Txt("Titulo", panel.transform, "Recuerdo del castillo", 44f, TextAlignmentOptions.Center, Gold);
         TextMeshProUGUI quote = Txt("Cita", panel.transform, "", 30f, TextAlignmentOptions.Center, new Color(0.75f, 0.85f, 1f));
-        TextMeshProUGUI history = Txt("Historia", panel.transform, "", 25f, TextAlignmentOptions.TopLeft);
-        TextMeshProUGUI legend = Txt("Leyenda", panel.transform, "", 25f, TextAlignmentOptions.TopLeft);
-        TextMeshProUGUI enemies = Txt("Criaturas", panel.transform, "", 25f, TextAlignmentOptions.TopLeft);
-        TextMeshProUGUI sources = Txt("Fuentes", panel.transform, "", 20f, TextAlignmentOptions.TopLeft, new Color(0.7f, 0.7f, 0.75f));
+        TextMeshProUGUI history = Txt("Historia", panel.transform, "", 24f, TextAlignmentOptions.TopLeft);
+        TextMeshProUGUI legend = Txt("Leyenda", panel.transform, "", 24f, TextAlignmentOptions.TopLeft);
+        TextMeshProUGUI enemies = Txt("Criaturas", panel.transform, "", 24f, TextAlignmentOptions.TopLeft);
+        TextMeshProUGUI sources = Txt("Fuentes", panel.transform, "", 18f, TextAlignmentOptions.TopLeft, new Color(0.7f, 0.7f, 0.75f));
 
         Button close = Btn("Cerrar", panel.transform, "Continuar (F)", 30f);
         LayoutElement le = close.gameObject.AddComponent<LayoutElement>();

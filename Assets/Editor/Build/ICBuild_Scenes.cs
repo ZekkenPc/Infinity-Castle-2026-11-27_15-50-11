@@ -125,8 +125,8 @@ public static partial class ICBuild
         return cam;
     }
 
-    /// <summary>Acercamiento de la cámara en las escenas con jugador (2 = se ve la mitad del área, todo al doble).</summary>
-    private const float GameplayZoom = 2f;
+    /// <summary>Acercamiento de la cámara en las escenas con jugador (1.6 = todo se ve 1.6 veces más grande).</summary>
+    private const float GameplayZoom = 1.6f;
 
     private static void Follow(Camera cam, Transform target, Vector2 min, Vector2 max)
     {
@@ -178,7 +178,8 @@ public static partial class ICBuild
         GameObject go = new GameObject(objName);
         go.transform.position = position;
         TextMeshPro t = go.AddComponent<TextMeshPro>();
-        if (TMP_Settings.defaultFontAsset != null) t.font = TMP_Settings.defaultFontAsset;
+        TMP_FontAsset font = UiFont();
+        if (font != null) t.font = font;
         t.text = text;
         t.fontSize = size;
         t.alignment = TextAlignmentOptions.Center;

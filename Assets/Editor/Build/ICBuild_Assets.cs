@@ -183,6 +183,7 @@ public static partial class ICBuild
         Set(p, "amount", amount);
         Set(p, "playerLayer", MaskPlayer);
         Set(p, "visual", vis.transform);
+        Set(p, "promptFont", UiFont());
 
         EnsureFolder(PrefabDir + "/Items");
         GameObject saved = PrefabUtility.SaveAsPrefabAsset(root, PrefabDir + "/Items/" + file + ".prefab");

@@ -60,8 +60,8 @@ public class CastleMemoryPanel : MonoBehaviour
 
         if (titleText != null) titleText.text = $"Recuerdo del castillo\n<size=70%>{data.castleName} ({data.country})</size>";
         if (quoteText != null) quoteText.text = string.IsNullOrEmpty(data.explorerQuote) ? "" : $"<i>«{data.explorerQuote}»</i>";
-        if (historyText != null) historyText.text = $"<b>Historia</b>\n{data.history}";
-        if (legendText != null) legendText.text = $"<b>Leyenda</b>\n{data.legend}";
+        if (historyText != null) historyText.text = $"<b>Lo que recuerdo</b>\n{data.history}";
+        if (legendText != null) legendText.text = $"<b>Lo que se cuenta</b>\n{data.legend}";
 
         if (enemiesText != null)
         {

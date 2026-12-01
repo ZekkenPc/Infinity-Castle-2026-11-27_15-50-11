@@ -37,6 +37,7 @@ public class Pickup : MonoBehaviour
     [SerializeField] private float weaponPromptRadius = 1.1f;
     [SerializeField] private float promptHeight = 1.3f;
     [SerializeField] private float promptSize = 3.2f;
+    [SerializeField] private TMP_FontAsset promptFont;
 
     private InputAction pickupAction;
     private TextMeshPro prompt;
@@ -71,7 +72,8 @@ public class Pickup : MonoBehaviour
         go.transform.localPosition = new Vector3(0f, promptHeight, -0.8f);
 
         TextMeshPro t = go.AddComponent<TextMeshPro>();
-        if (TMP_Settings.defaultFontAsset != null) t.font = TMP_Settings.defaultFontAsset;
+        TMP_FontAsset font = promptFont != null ? promptFont : TMP_Settings.defaultFontAsset;
+        if (font != null) t.font = font;
         t.fontSize = promptSize;
         t.alignment = TextAlignmentOptions.Center;
         t.textWrappingMode = TextWrappingModes.NoWrap;

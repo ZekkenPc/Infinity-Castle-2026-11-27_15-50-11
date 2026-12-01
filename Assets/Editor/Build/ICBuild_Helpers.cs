@@ -3,6 +3,7 @@ using System.IO;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.TextCore.LowLevel;
 using UnityEngine.UI;
 
 /// <summary>
@@ -347,12 +348,63 @@ public static partial class ICBuild
         return img;
     }
 
+    // ------------------------------------------------------------ fuente
+    private const string UiFontTtf = Root + "/Art/Fonts/Tiny5Duo/Tiny5Duo-Regular.ttf";
+    private const string UiFontAssetPath = Root + "/Art/Fonts/Tiny5Duo/Tiny5Duo SDF.asset";
+    private static TMP_FontAsset uiFont;
+
+    /// <summary>
+    /// Fuente de toda la interfaz (Tiny5 Duo, licencia SIL OFL). Se crea una vez como fuente dinámica de
+    /// TextMeshPro; los caracteres que no tenga los toma de la fuente por defecto. Sin el .ttf, la de siempre.
+    /// </summary>
+    private static TMP_FontAsset UiFont()
+    {
+        if (uiFont != null) return uiFont;
+
+        uiFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(UiFontAssetPath);
+        if (uiFont == null)
+        {
+            Font ttf = AssetDatabase.LoadAssetAtPath<Font>(UiFontTtf);
+            if (ttf == null) return uiFont = TMP_Settings.defaultFontAsset;
+
+            // SDF a 72 pt: bordes rectos y nítidos a cualquier tamaño (y admite contorno)
+            uiFont = TMP_FontAsset.CreateFontAsset(ttf, 72, 8, GlyphRenderMode.SDFAA, 1024, 1024,
+                                                   AtlasPopulationMode.Dynamic, true);
+            if (uiFont == null) return uiFont = TMP_Settings.defaultFontAsset;
+
+            uiFont.name = "Tiny5Duo SDF";
+            AssetDatabase.CreateAsset(uiFont, UiFontAssetPath);
+            if (uiFont.material != null)
+            {
+                uiFont.material.name = "Tiny5Duo SDF Material";
+                AssetDatabase.AddObjectToAsset(uiFont.material, uiFont);
+            }
+            foreach (Texture2D atlas in uiFont.atlasTextures)
+            {
+                if (atlas == null) continue;
+                atlas.name = "Tiny5Duo SDF Atlas";
+                AssetDatabase.AddObjectToAsset(atlas, uiFont);
+            }
+        }
+
+        TMP_FontAsset fallback = TMP_Settings.defaultFontAsset;
+        if (fallback != null && fallback != uiFont)
+        {
+            if (uiFont.fallbackFontAssetTable == null) uiFont.fallbackFontAssetTable = new System.Collections.Generic.List<TMP_FontAsset>();
+            if (!uiFont.fallbackFontAssetTable.Contains(fallback)) uiFont.fallbackFontAssetTable.Add(fallback);
+        }
+        EditorUtility.SetDirty(uiFont);
+        AssetDatabase.SaveAssets();
+        return uiFont;
+    }
+
     private static TextMeshProUGUI Txt(string objName, Transform parent, string text, float size,
                                        TextAlignmentOptions align, Color? color = null)
     {
         RectTransform r = Rt(objName, parent);
         TextMeshProUGUI t = r.gameObject.AddComponent<TextMeshProUGUI>();
-        if (TMP_Settings.defaultFontAsset != null) t.font = TMP_Settings.defaultFontAsset;
+        TMP_FontAsset font = UiFont();
+        if (font != null) t.font = font;
         t.text = text;
         t.fontSize = size;
         t.alignment = align;
