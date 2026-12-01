@@ -14,15 +14,23 @@ public class PlayerAnimator : MonoBehaviour
     [Tooltip("Capa del Animator con el ataque y el golpe (solo parte superior del cuerpo)")]
     [SerializeField] private int upperBodyLayer = 1;
 
+    [Header("Salto")]
+    [Tooltip("Hasta qué punto del clip de salto se reproduce (0.5 = la mitad); ahí se queda mientras esté en el aire")]
+    [SerializeField, Range(0.1f, 1f)] private float jumpHoldPoint = 0.5f;
+    [Tooltip("Segundos que tarda en llegar a ese punto")]
+    [SerializeField] private float jumpRiseSeconds = 0.6f;
+
     private static readonly int SpeedId = Animator.StringToHash("Speed");
     private static readonly int GroundedId = Animator.StringToHash("Grounded");
     private static readonly int AttackId = Animator.StringToHash("Attack");
     private static readonly int HitId = Animator.StringToHash("Hit");
     private static readonly int DeadId = Animator.StringToHash("Dead");
     private static readonly int LyingId = Animator.StringToHash("Lying");
+    private static readonly int AirTimeId = Animator.StringToHash("AirTime");
     private static readonly int LyingStateId = Animator.StringToHash("Tendido");
 
     private bool wasLying;
+    private float airTime;
 
     private PlayerController controller;
     private PlayerCombat combat;
@@ -72,6 +80,10 @@ public class PlayerAnimator : MonoBehaviour
         bool grounded = controller.IsGrounded || controller.IsWallSliding;
         animator.SetFloat(SpeedId, Mathf.Abs(rb.linearVelocity.x), 0.05f, Time.deltaTime);
         animator.SetBool(GroundedId, grounded);
+
+        // Salto: avanza hasta la mitad del clip y se queda ahí hasta aterrizar
+        airTime = grounded ? 0f : Mathf.Min(jumpHoldPoint, airTime + Time.deltaTime * jumpHoldPoint / Mathf.Max(0.05f, jumpRiseSeconds));
+        animator.SetFloat(AirTimeId, airTime);
     }
 
     /// <summary>Tumbado (inicio del tutorial): salta directo a la pose final del estado "Tendido".</summary>

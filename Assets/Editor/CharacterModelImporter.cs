@@ -22,10 +22,10 @@ public class CharacterModelImporter : AssetPostprocessor
     public const string ModelsRoot = "Assets/_Project/Models/";
     public const string StaticFolder = "Static";
     /// <summary>Cambia este valor al modificar la configuración: el constructor reimporta el FBX si no coincide.</summary>
-    public const string ImporterVersion = "CharacterModelImporter v4";
+    public const string ImporterVersion = "CharacterModelImporter v5";
 
     // Al subir este número Unity reimporta los FBX con la nueva configuración
-    public override uint GetVersion() => 4;
+    public override uint GetVersion() => 5;
 
     /// <summary>Tramo de una toma: <c>key</c> es una palabra del nombre de la toma en Tripo.</summary>
     private struct ClipSpec
@@ -44,8 +44,8 @@ public class CharacterModelImporter : AssetPostprocessor
     {
         ["Player"] = new[]
         {
-            // Salto: solo la primera mitad (despegue y subida); el resto se veía raro
-            new ClipSpec("run", "Run"), new ClipSpec("walk", "Walk"), new ClipSpec("jump", "Jump", 0f, 1.1f),
+            // Salto completo: PlayerAnimator lo detiene a la mitad (AirTime) para no depender del importador
+            new ClipSpec("run", "Run"), new ClipSpec("walk", "Walk"), new ClipSpec("jump", "Jump"),
             new ClipSpec("fall", "Death"), new ClipSpec("hit", "Hit"),
             new ClipSpec("sword", "Attack", 0.5f, 2.1f), new ClipSpec("sword", "Idle", 2.4f, 4.9f),
         },
@@ -106,8 +106,20 @@ public class CharacterModelImporter : AssetPostprocessor
         if (model == null) return;
 
         ModelImporter importer = (ModelImporter)assetImporter;
+        ModelImporterClipAnimation[] clips = BuildClips(importer, model);
+        if (clips == null) return;
+        importer.clipAnimations = clips;
+        importer.userData = ImporterVersion;
+    }
+
+    /// <summary>
+    /// Clips que debe tener el modelo &lt;model&gt; (Idle, Walk, Attack...). Lo usa este importador y también
+    /// el constructor, que lo aplica y guarda en el .meta para no depender de la reimportación automática.
+    /// </summary>
+    public static ModelImporterClipAnimation[] BuildClips(ModelImporter importer, string model)
+    {
         ModelImporterClipAnimation[] takes = importer.defaultClipAnimations;
-        if (takes == null || takes.Length == 0) return;
+        if (takes == null || takes.Length == 0) return null;
 
         var clips = new List<ModelImporterClipAnimation>();
         var used = new HashSet<string>();
@@ -140,9 +152,25 @@ public class CharacterModelImporter : AssetPostprocessor
             }
         }
 
-        if (clips.Count == 0) return;
-        importer.clipAnimations = clips.ToArray();
-        importer.userData = ImporterVersion;
+        return clips.Count > 0 ? clips.ToArray() : null;
+    }
+
+    /// <summary>True si los clips actuales del importador ya tienen la configuración deseada.</summary>
+    public static bool SameClips(ModelImporterClipAnimation[] a, ModelImporterClipAnimation[] b)
+    {
+        if (a == null || b == null || a.Length != b.Length) return false;
+        for (int i = 0; i < a.Length; i++)
+        {
+            if (a[i].name != b[i].name || a[i].takeName != b[i].takeName ||
+                !Mathf.Approximately(a[i].firstFrame, b[i].firstFrame) ||
+                !Mathf.Approximately(a[i].lastFrame, b[i].lastFrame) ||
+                a[i].loopTime != b[i].loopTime ||
+                a[i].keepOriginalOrientation != b[i].keepOriginalOrientation ||
+                a[i].heightFromFeet != b[i].heightFromFeet ||
+                a[i].lockRootRotation != b[i].lockRootRotation)
+                return false;
+        }
+        return true;
     }
 
     private static ModelImporterClipAnimation FindTake(ModelImporterClipAnimation[] takes, string key)

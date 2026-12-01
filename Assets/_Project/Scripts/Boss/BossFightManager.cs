@@ -21,6 +21,10 @@ public class BossFightManager : MonoBehaviour
     [SerializeField] private PlayerController player;
     [SerializeField] private DialogBox dialog;
     [SerializeField] private BossHealthBar bossBar;
+    [Tooltip("Cámara que sigue al jugador: enfoca al Vampiro cuando aparece y cuando cae")]
+    [SerializeField] private CameraFollow2D cameraFollow;
+    [Tooltip("Segundos que la cámara tarda en llegar al Vampiro antes de que hable")]
+    [SerializeField] private float focusDelay = 0.9f;
     [Tooltip("Imagen negra de pantalla completa para el fundido (opcional)")]
     [SerializeField] private Image fadeImage;
 
@@ -109,7 +113,20 @@ public class BossFightManager : MonoBehaviour
         player.SetControlEnabled(false);
         vampire.SetFrozen(true);
 
+        // La cámara viaja hasta el Vampiro: que el jugador lo vea antes de que hable
+        if (cameraFollow != null)
+        {
+            cameraFollow.Focus(vampire.transform);
+            yield return new WaitForSeconds(focusDelay);
+        }
+
         yield return dialog.Show(firstFight ? firstIntroLines : secondIntroLines);
+
+        if (cameraFollow != null)
+        {
+            cameraFollow.Release();
+            yield return new WaitForSeconds(focusDelay * 0.6f);
+        }
 
         player.SetControlEnabled(true);
         vampire.SetFrozen(false);
@@ -188,6 +205,9 @@ public class BossFightManager : MonoBehaviour
     {
         player.SetControlEnabled(false);
         if (bossBar != null) bossBar.Hide();
+
+        // La cámara muestra cómo cae el Vampiro mientras dice sus últimas palabras
+        if (cameraFollow != null) cameraFollow.Focus(vampire.transform);
 
         yield return new WaitForSeconds(1.5f);
         yield return dialog.Show(victoryLines);

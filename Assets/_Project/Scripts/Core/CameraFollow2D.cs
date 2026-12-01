@@ -21,6 +21,8 @@ public class CameraFollow2D : MonoBehaviour
     [SerializeField] private Vector2 maxBounds = new Vector2(10f, 40f);
 
     private Camera cam;
+    private Transform mainTarget;      // a quién vuelve después de un enfoque
+    private float baseSmoothX, baseSmoothY;
     private float velocityX;
     private float velocityY;
     private float fixedZ;
@@ -29,6 +31,8 @@ public class CameraFollow2D : MonoBehaviour
     {
         cam = GetComponent<Camera>();
         fixedZ = transform.position.z;
+        baseSmoothX = smoothTimeX;
+        baseSmoothY = smoothTimeY;
     }
 
     private void Start()
@@ -71,6 +75,37 @@ public class CameraFollow2D : MonoBehaviour
     }
 
     public void SetTarget(Transform newTarget) => target = newTarget;
+
+    /// <summary>
+    /// Enfoca temporalmente otro objeto (p. ej. el Vampiro al aparecer) con un paneo más lento.
+    /// <see cref="Release"/> regresa al objetivo original.
+    /// </summary>
+    public void Focus(Transform other, float panTime = 0.5f)
+    {
+        if (other == null) return;
+        if (mainTarget == null) mainTarget = target;
+        target = other;
+        smoothTimeX = smoothTimeY = panTime;
+    }
+
+    /// <summary>Vuelve a seguir al objetivo original (con el mismo paneo suave) y restaura el suavizado normal.</summary>
+    public void Release(float panTime = 0.4f)
+    {
+        if (mainTarget != null) target = mainTarget;
+        mainTarget = null;
+        StartCoroutine(RestoreSmoothing(panTime));
+    }
+
+    private System.Collections.IEnumerator RestoreSmoothing(float panTime)
+    {
+        smoothTimeX = smoothTimeY = panTime;
+        yield return new WaitForSeconds(panTime * 2f);
+        if (mainTarget == null)
+        {
+            smoothTimeX = baseSmoothX;
+            smoothTimeY = baseSmoothY;
+        }
+    }
 
     private void OnDrawGizmosSelected()
     {

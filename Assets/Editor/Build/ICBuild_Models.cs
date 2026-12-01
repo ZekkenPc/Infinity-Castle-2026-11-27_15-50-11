@@ -43,7 +43,7 @@ public static partial class ICBuild
         string path = ModelPath(name);
         if (AssetDatabase.LoadAssetAtPath<GameObject>(path) == null) return null;
 
-        EnsureModelImported(path);
+        EnsureModelImported(path, name);
         GameObject fbx = AssetDatabase.LoadAssetAtPath<GameObject>(path);
 
         Avatar avatar = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Avatar>().FirstOrDefault();
@@ -71,19 +71,92 @@ public static partial class ICBuild
         animator.runtimeAnimatorController = isPlayer ? BuildPlayerAnimatorController() : BuildCreatureAnimatorController(name);
         animator.applyRootMotion = false;
         animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+
+        // Comprobación final: hacia dónde mira el modelo YA ANIMADO, y se corrige para que mire a la derecha
+        CorrectFacing(name, holder.transform, model, animator, path, height * CharacterVisualScale, feetY);
         return animator;
     }
 
-    /// <summary>Si el FBX se importó con otra configuración (o antes que CharacterModelImporter), lo reimporta.</summary>
-    private static void EnsureModelImported(string path)
+    /// <summary>
+    /// Pone al modelo en la pose de su animación Idle (en el editor), mide hacia dónde quedó mirando
+    /// (perpendicular a la línea entre las caderas) y gira el contenedor para que mire a +X (la derecha).
+    /// Así no depende de cómo vengan giradas las caderas en cada animación de Tripo.
+    /// </summary>
+    private static void CorrectFacing(string name, Transform holder, GameObject model, Animator animator,
+                                      string path, float height, float feetY)
+    {
+        if (animator.avatar == null || !animator.avatar.isHuman) return;
+
+        Dictionary<string, AnimationClip> clips = LoadClips(path);
+        AnimationClip pose = clips.TryGetValue("Idle", out AnimationClip c) ? c :
+                             clips.TryGetValue("Walk", out c) ? c : clips.Values.FirstOrDefault();
+        if (pose == null) return;
+
+        Vector3 forward = Vector3.zero;
+        bool started = false;
+        try
+        {
+            AnimationMode.StartAnimationMode();
+            started = true;
+            AnimationMode.BeginSampling();
+            AnimationMode.SampleAnimationClip(model, pose, 0f);
+            AnimationMode.EndSampling();
+
+            Transform l = animator.GetBoneTransform(HumanBodyBones.LeftUpperLeg);
+            Transform r = animator.GetBoneTransform(HumanBodyBones.RightUpperLeg);
+            Transform ls = animator.GetBoneTransform(HumanBodyBones.LeftUpperArm);
+            Transform rs = animator.GetBoneTransform(HumanBodyBones.RightUpperArm);
+            Vector3 right = Vector3.zero;
+            if (l != null && r != null) right += r.position - l.position;
+            if (ls != null && rs != null) right += rs.position - ls.position;
+            right.y = 0f;
+            if (right.sqrMagnitude > 1e-6f) forward = Vector3.Cross(right.normalized, Vector3.up);
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogWarning($"Infinity Castle: no se pudo medir la orientación de {name}: {e.Message}");
+        }
+        finally
+        {
+            if (started) AnimationMode.StopAnimationMode(); // regresa la pose original
+        }
+
+        if (forward.sqrMagnitude < 1e-6f) return;
+
+        float fix = Vector3.SignedAngle(forward, Vector3.right, Vector3.up);
+        if (Mathf.Abs(fix) < 5f)
+        {
+            Debug.Log($"Infinity Castle: {name} mira a la derecha (desvío {fix:F0}°).");
+            return;
+        }
+
+        holder.Rotate(0f, fix, 0f, Space.World);
+        FitModel(model, height, feetY); // recentra después del giro
+        Debug.Log($"Infinity Castle: {name} miraba {fix:F0}° fuera de la derecha; corregido.");
+    }
+
+    /// <summary>
+    /// Aplica la configuración de CharacterModelImporter y la GUARDA en el .meta (SaveAndReimport).
+    /// No depende de que Unity reimporte solo el FBX cuando cambia el importador.
+    /// </summary>
+    private static void EnsureModelImported(string path, string name)
     {
         ModelImporter importer = AssetImporter.GetAtPath(path) as ModelImporter;
         if (importer == null) return;
 
-        bool hasClips = importer.clipAnimations != null && importer.clipAnimations.Length > 0;
-        bool upToDate = importer.userData == CharacterModelImporter.ImporterVersion;
-        if (importer.animationType != ModelImporterAnimationType.Human || !hasClips || !upToDate)
-            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+        ModelImporterClipAnimation[] wanted = CharacterModelImporter.BuildClips(importer, name);
+        bool rigOk = importer.animationType == ModelImporterAnimationType.Human &&
+                     importer.avatarSetup == ModelImporterAvatarSetup.CreateFromThisModel;
+        bool clipsOk = wanted == null || CharacterModelImporter.SameClips(importer.clipAnimations, wanted);
+        if (rigOk && clipsOk) return;
+
+        importer.animationType = ModelImporterAnimationType.Human;
+        importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+        importer.importAnimation = true;
+        if (wanted != null) importer.clipAnimations = wanted;
+        importer.userData = CharacterModelImporter.ImporterVersion;
+        importer.SaveAndReimport();
+        Debug.Log($"Infinity Castle: {name}.fbx actualizado ({CharacterModelImporter.ImporterVersion}).");
     }
 
     /// <summary>Escala el modelo a la altura indicada y apoya los pies en <paramref name="feetY"/>, centrado en X/Z.</summary>
@@ -192,6 +265,7 @@ public static partial class ICBuild
         ctrl.AddParameter("Hit", AnimatorControllerParameterType.Trigger);
         ctrl.AddParameter("Dead", AnimatorControllerParameterType.Bool);
         ctrl.AddParameter("Lying", AnimatorControllerParameterType.Bool);
+        ctrl.AddParameter("AirTime", AnimatorControllerParameterType.Float);
 
         // ---------------- Capa base: moverse, saltar, morir
         AnimatorStateMachine sm = ctrl.layers[0].stateMachine;
@@ -209,7 +283,9 @@ public static partial class ICBuild
 
         AnimatorState air = sm.AddState("Air");
         air.motion = jump != null ? jump : idle;
-        air.speed = 1.3f;
+        // El tiempo del salto lo controla PlayerAnimator (AirTime, 0 a 0.5): solo la primera mitad del clip
+        air.timeParameterActive = true;
+        air.timeParameter = "AirTime";
 
         AnimatorStateTransition toAir = loco.AddTransition(air);
         toAir.hasExitTime = false;

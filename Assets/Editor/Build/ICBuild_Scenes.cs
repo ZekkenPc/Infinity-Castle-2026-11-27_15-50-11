@@ -544,6 +544,7 @@ public static partial class ICBuild
         Set(bm, "data", vampireData);
         Set(bm, "vampire", vc);
         Set(bm, "player", player.GetComponent<PlayerController>());
+        Set(bm, "cameraFollow", cam.GetComponent<CameraFollow2D>());
         Set(bm, "dialog", dialog);
         Set(bm, "bossBar", bar);
         Set(bm, "fadeImage", fade);
