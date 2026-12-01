@@ -127,9 +127,15 @@ public class BossFightManager : MonoBehaviour
         if (ReleaseFocus()) yield return new WaitForSeconds(focusDelay * 0.6f);
 
         // Desde el segundo encuentro, dos murciélagos pelean junto al Vampiro
-        if (!firstFight && secondFightBats != null)
-            foreach (GameObject bat in secondFightBats)
-                if (bat != null) bat.SetActive(true);
+        if (!firstFight)
+        {
+            int count = 0;
+            if (secondFightBats != null)
+                foreach (GameObject bat in secondFightBats)
+                    if (bat != null) { bat.SetActive(true); count++; }
+            if (count > 0) Debug.Log($"Infinity Castle: segunda pelea, {count} murciélagos activados.");
+            else Debug.LogWarning("Infinity Castle: segunda pelea sin murciélagos asignados (reconstruye el proyecto).");
+        }
 
         player.SetControlEnabled(true);
         vampire.SetFrozen(false);

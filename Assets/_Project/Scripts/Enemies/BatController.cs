@@ -23,6 +23,9 @@ public class BatController : MonoBehaviour
     [SerializeField] private float contactInterval = 1f;
     [SerializeField] private Vector2 biteSize = new Vector2(0.9f, 0.7f);
 
+    [Tooltip("Velocidad si no hay NavMesh (vuela en línea recta hacia el jugador)")]
+    [SerializeField] private float fallbackSpeed = 3.5f;
+
     [Header("Visual")]
     [SerializeField] private Transform visual;
     [SerializeField] private float flapSpeed = 14f;
@@ -34,6 +37,7 @@ public class BatController : MonoBehaviour
     private float nextRepath, nextBite, retreatUntil;
     private Vector3 retreatPoint;
     private Vector3 baseScale = Vector3.one;
+    private bool usingNavMesh;
 
     private void Awake()
     {
@@ -49,8 +53,17 @@ public class BatController : MonoBehaviour
     {
         health.OnDied += HandleDied;
         // Al activarse (inicio de la pelea) se coloca sobre la NavMesh más cercana
-        if (NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 4f, NavMesh.AllAreas))
-            agent.Warp(hit.position);
+        usingNavMesh = NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 4f, NavMesh.AllAreas) &&
+                       agent.Warp(hit.position);
+        if (usingNavMesh)
+            Debug.Log($"Infinity Castle: {name} vuela con NavMesh.");
+        else
+        {
+            // Sin NavMesh horneada: vuela directo hacia el jugador (para que la pelea no se rompa)
+            agent.enabled = false;
+            Debug.LogWarning($"Infinity Castle: {name} no encontró NavMesh; vuela en línea recta. " +
+                             "Revisa que NavMesh2D tenga NavMeshSurface y CollectSources2d.");
+        }
     }
 
     private void OnDisable() => health.OnDied -= HandleDied;
@@ -62,13 +75,21 @@ public class BatController : MonoBehaviour
 
         Flap();
 
-        if (player == null || playerHealth == null || playerHealth.IsDead || !agent.isOnNavMesh) return;
+        if (player == null || playerHealth == null || playerHealth.IsDead) return;
 
-        if (Time.time >= nextRepath)
+        Vector3 target = Time.time < retreatUntil ? retreatPoint : player.position + Vector3.up * targetHeight;
+        if (usingNavMesh && agent.enabled && agent.isOnNavMesh)
         {
-            nextRepath = Time.time + repathInterval;
-            Vector3 target = Time.time < retreatUntil ? retreatPoint : player.position + Vector3.up * targetHeight;
-            agent.SetDestination(target);
+            if (Time.time >= nextRepath)
+            {
+                nextRepath = Time.time + repathInterval;
+                agent.SetDestination(target);
+            }
+        }
+        else
+        {
+            target.z = transform.position.z;
+            transform.position = Vector3.MoveTowards(transform.position, target, fallbackSpeed * Time.deltaTime);
         }
 
         TryBite();
@@ -102,7 +123,7 @@ public class BatController : MonoBehaviour
 
     private void HandleDied()
     {
-        if (agent.isOnNavMesh) agent.isStopped = true;
+        if (agent.enabled && agent.isOnNavMesh) agent.isStopped = true;
         agent.enabled = false;
     }
 

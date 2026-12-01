@@ -561,8 +561,9 @@ public static partial class ICBuild
         // Segunda pelea: dos murciélagos (cilindros provisionales) que persiguen con NavMeshAgent
         Set(bm, "secondFightBats", new object[]
         {
-            MakeBat("Murcielago_1", new Vector3(-10f, 9f, 0f)),
-            MakeBat("Murcielago_2", new Vector3(10f, 9f, 0f)),
+            // A la vista de la cámara al empezar (ve de x -16 a -1.6 y hasta y ≈ 7), junto al Vampiro
+            MakeBat("Murcielago_1", new Vector3(-6.5f, 5.5f, 0f)),
+            MakeBat("Murcielago_2", new Vector3(-2.5f, 6.2f, 0f)),
         });
         Set(bm, "dialog", dialog);
         Set(bm, "bossBar", bar);
