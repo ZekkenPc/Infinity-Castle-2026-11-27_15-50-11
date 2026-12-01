@@ -256,15 +256,62 @@ public static partial class ICBuild
 
     // ============================================================ NAVMESH 2D Y MURCIÉLAGOS
 
+    // NavMeshPlus se usa por reflexión: si el paquete (que se descarga de GitHub) no se instaló,
+    // el proyecto compila igual y los murciélagos vuelan en línea recta.
+    private const string NmpModifier = "NavMeshPlus.Components.NavMeshModifier";
+    private const string NmpSurface = "NavMeshPlus.Components.NavMeshSurface";
+    private const string NmpCollect2d = "NavMeshPlus.Extensions.CollectSources2d";
+
+    private static System.Type FindType(string fullName)
+    {
+        foreach (System.Reflection.Assembly asm in System.AppDomain.CurrentDomain.GetAssemblies())
+        {
+            System.Type t = asm.GetType(fullName);
+            if (t != null) return t;
+        }
+        return null;
+    }
+
+    private static void SetMember(Component c, string member, object value)
+    {
+        System.Type t = c.GetType();
+        System.Reflection.PropertyInfo prop = t.GetProperty(member);
+        if (prop != null && prop.CanWrite)
+        {
+            object v = prop.PropertyType.IsEnum ? System.Enum.ToObject(prop.PropertyType, value) : value;
+            prop.SetValue(c, v);
+            return;
+        }
+        System.Reflection.FieldInfo field = t.GetField(member);
+        if (field != null)
+        {
+            object v = field.FieldType.IsEnum ? System.Enum.ToObject(field.FieldType, value) : value;
+            field.SetValue(c, v);
+            return;
+        }
+        Debug.LogError($"Infinity Castle: {t.Name} no tiene '{member}'.");
+    }
+
+    private static bool NavMeshPlusInstalled()
+    {
+        bool ok = FindType(NmpSurface) != null && FindType(NmpModifier) != null && FindType(NmpCollect2d) != null;
+        if (!ok)
+            Debug.LogWarning("Infinity Castle: NavMeshPlus no está instalado (Window > Package Manager). " +
+                             "Los murciélagos volarán en línea recta, sin NavMesh.");
+        return ok;
+    }
+
     /// <summary>Marca un bloque como obstáculo de la NavMesh 2D (área Not Walkable).</summary>
     private static void NavObstacle(params GameObject[] blocks)
     {
+        System.Type modifier = FindType(NmpModifier);
+        if (modifier == null) return;
         foreach (GameObject b in blocks)
         {
             if (b == null) continue;
-            var m = b.AddComponent<NavMeshPlus.Components.NavMeshModifier>();
-            m.overrideArea = true;
-            m.area = 1; // Not Walkable
+            Component m = b.AddComponent(modifier);
+            SetMember(m, "overrideArea", true);
+            SetMember(m, "area", 1); // Not Walkable
         }
     }
 
@@ -273,13 +320,15 @@ public static partial class ICBuild
     /// </summary>
     private static void BuildFlyingNavMesh(Vector2 center, Vector2 size)
     {
+        if (!NavMeshPlusInstalled()) return;
+
         GameObject navGo = new GameObject("NavMesh2D");
         navGo.transform.rotation = Quaternion.Euler(-90f, 0f, 0f); // NavMeshPlus: superficie mirando a la cámara 2D
-        var surface = navGo.AddComponent<NavMeshPlus.Components.NavMeshSurface>();
-        surface.collectObjects = NavMeshPlus.Components.CollectObjects.All;
-        surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
-        surface.defaultArea = 0;
-        navGo.AddComponent<NavMeshPlus.Extensions.CollectSources2d>();
+        Component surface = navGo.AddComponent(FindType(NmpSurface));
+        SetMember(surface, "collectObjects", 0); // All
+        SetMember(surface, "useGeometry", NavMeshCollectGeometry.PhysicsColliders);
+        SetMember(surface, "defaultArea", 0);
+        navGo.AddComponent(FindType(NmpCollect2d));
         navGo.AddComponent<NavMeshBakeOnStart>();
 
         GameObject zone = new GameObject("ZonaDeVuelo");
@@ -288,7 +337,8 @@ public static partial class ICBuild
         BoxCollider2D box = zone.AddComponent<BoxCollider2D>();
         box.isTrigger = true; // solo define el área de la NavMesh
         box.size = size;
-        zone.AddComponent<NavMeshPlus.Components.NavMeshModifier>(); // caminable (área por defecto)
+        zone.AddComponent(FindType(NmpModifier)); // caminable (área por defecto)
+        Debug.Log("Infinity Castle: NavMesh 2D de la sala del Vampiro creada (se hornea al iniciar la escena).");
     }
 
     /// <summary>Murciélago provisional (cilindro) con NavMeshAgent; empieza desactivado.</summary>
