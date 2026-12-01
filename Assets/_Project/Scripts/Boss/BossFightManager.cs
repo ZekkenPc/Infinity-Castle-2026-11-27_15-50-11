@@ -21,8 +21,14 @@ public class BossFightManager : MonoBehaviour
     [SerializeField] private PlayerController player;
     [SerializeField] private DialogBox dialog;
     [SerializeField] private BossHealthBar bossBar;
-    [Tooltip("Cámara que sigue al jugador: enfoca al Vampiro cuando aparece y cuando cae")]
+    [Tooltip("Cámaras de Cinemachine: transición al Vampiro cuando aparece y cuando cae")]
+    [SerializeField] private CameraDirector cameraDirector;
+    [Tooltip("Cámara anterior (sin Cinemachine), solo si no hay CameraDirector")]
     [SerializeField] private CameraFollow2D cameraFollow;
+
+    [Header("Segunda pelea")]
+    [Tooltip("Murciélagos que se unen al Vampiro desde el segundo encuentro (empiezan desactivados)")]
+    [SerializeField] private GameObject[] secondFightBats;
     [Tooltip("Segundos que la cámara tarda en llegar al Vampiro antes de que hable")]
     [SerializeField] private float focusDelay = 0.9f;
     [Tooltip("Imagen negra de pantalla completa para el fundido (opcional)")]
@@ -114,25 +120,38 @@ public class BossFightManager : MonoBehaviour
         vampire.SetFrozen(true);
 
         // La cámara viaja hasta el Vampiro: que el jugador lo vea antes de que hable
-        if (cameraFollow != null)
-        {
-            cameraFollow.Focus(vampire.transform);
-            yield return new WaitForSeconds(focusDelay);
-        }
+        if (FocusOn(vampire.transform)) yield return new WaitForSeconds(focusDelay);
 
         yield return dialog.Show(firstFight ? firstIntroLines : secondIntroLines);
 
-        if (cameraFollow != null)
-        {
-            cameraFollow.Release();
-            yield return new WaitForSeconds(focusDelay * 0.6f);
-        }
+        if (ReleaseFocus()) yield return new WaitForSeconds(focusDelay * 0.6f);
+
+        // Desde el segundo encuentro, dos murciélagos pelean junto al Vampiro
+        if (!firstFight && secondFightBats != null)
+            foreach (GameObject bat in secondFightBats)
+                if (bat != null) bat.SetActive(true);
 
         player.SetControlEnabled(true);
         vampire.SetFrozen(false);
         if (bossBar != null) bossBar.Show(vampireHealth, "El Vampiro");
 
         OnBossFightStarted?.Invoke();
+    }
+
+    // ---------------- Cámara ----------------
+
+    private bool FocusOn(Transform target)
+    {
+        if (cameraDirector != null) { cameraDirector.Focus(target); return true; }
+        if (cameraFollow != null) { cameraFollow.Focus(target); return true; }
+        return false;
+    }
+
+    private bool ReleaseFocus()
+    {
+        if (cameraDirector != null) { cameraDirector.Release(); return true; }
+        if (cameraFollow != null) { cameraFollow.Release(); return true; }
+        return false;
     }
 
     // ---------------- Eventos de vida ----------------
@@ -207,7 +226,12 @@ public class BossFightManager : MonoBehaviour
         if (bossBar != null) bossBar.Hide();
 
         // La cámara muestra cómo cae el Vampiro mientras dice sus últimas palabras
-        if (cameraFollow != null) cameraFollow.Focus(vampire.transform);
+        FocusOn(vampire.transform);
+
+        // Sus murciélagos huyen con él
+        if (secondFightBats != null)
+            foreach (GameObject bat in secondFightBats)
+                if (bat != null) bat.SetActive(false);
 
         yield return new WaitForSeconds(1.5f);
         yield return dialog.Show(victoryLines);

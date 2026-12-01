@@ -184,6 +184,11 @@ public class Pickup : MonoBehaviour
         }
 
         if (scoreValue > 0) gm.AddScore(scoreValue);
+
+        // Brillo del color del objeto (dorado las monedas, azul la XP, rojo las pociones...)
+        Renderer r = visual != null ? visual.GetComponentInChildren<Renderer>() : null;
+        VfxLibrary.Sparkle(transform.position + new Vector3(0f, 0f, -0.4f),
+                           r != null ? r.sharedMaterial.color : new Color(1f, 0.85f, 0.4f));
         Destroy(gameObject);
     }
 

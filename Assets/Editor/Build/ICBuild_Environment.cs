@@ -181,6 +181,7 @@ public static partial class ICBuild
         }
 
         FitModel(model, height, 0f);
+        MarkStatic(holder); // pilares, ladrillos y NPC no se mueven: static batching
         return holder;
     }
 

@@ -270,6 +270,8 @@ public static partial class ICBuild
 
         Health health = root.AddComponent<Health>();
         Set(health, "maxHealth", 5);
+        ImpactFeedback feedback = root.AddComponent<ImpactFeedback>(); // chispas, polvo y sacudida de cámara
+        Set(feedback, "isPlayer", true);
         Set(health, "invulnerabilityTime", 1f);
 
         PlayerController pc = root.AddComponent<PlayerController>();
@@ -411,6 +413,7 @@ public static partial class ICBuild
             }
 
             root.AddComponent<Health>();
+            root.AddComponent<ImpactFeedback>(); // chispas, humo y sacudida de cámara
 
             EnemyController ec = root.AddComponent<EnemyController>();
             Set(ec, "displayName", d.display);

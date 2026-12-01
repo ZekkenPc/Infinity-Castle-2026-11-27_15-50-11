@@ -37,6 +37,7 @@ public static partial class ICBuild
             BuildData();
 
             EditorUtility.DisplayProgressBar("Infinity Castle", "Prefabs...", 0.2f);
+            BuildVfx();          // partículas (antes de los prefabs que las usan)
             BuildProjectiles();
             BuildPickups();
             BuildPlayer();
@@ -110,6 +111,7 @@ public static partial class ICBuild
         cam.nearClipPlane = 0.3f;
         cam.farClipPlane = 60f;
         camGo.AddComponent<AudioListener>();
+        AddPostProcessing(cam); // Bloom + Vignette
 
         GameObject lightGo = new GameObject("Directional Light");
         lightGo.transform.rotation = Quaternion.Euler(35f, -25f, 0f);
@@ -132,11 +134,8 @@ public static partial class ICBuild
     {
         cam.orthographicSize /= GameplayZoom;
 
-        CameraFollow2D follow = cam.gameObject.AddComponent<CameraFollow2D>();
-        Set(follow, "target", target);
-        Set(follow, "useBounds", true);
-        Set(follow, "minBounds", min);
-        Set(follow, "maxBounds", max);
+        // Cinemachine: sigue al jugador, limitada a los bordes del piso (Confiner 2D), con shake y transiciones
+        CinemachineRig(cam, target, min, max);
     }
 
     private static GameObject Inst(GameObject prefab, Vector3 position)
@@ -470,12 +469,15 @@ public static partial class ICBuild
         Material accent = Mat("VampiroPlataforma", new Color(0.45f, 0.25f, 0.32f));
 
         stoneMode = true; // piedra medieval con los mismos colores
-        WallBlock("Suelo", new Vector2(0f, -0.5f), new Vector2(32f, 1f), stone);
-        WallBlock("MuroIzq", new Vector2(-15.5f, 7f), new Vector2(1f, 16f), stone);
-        WallBlock("MuroDer", new Vector2(15.5f, 7f), new Vector2(1f, 16f), stone);
-        WallBlock("Techo", new Vector2(0f, 14.5f), new Vector2(32f, 1f), stone);
-        Block("RepisaIzq", new Vector2(-8f, 3.2f), new Vector2(4f, 0.5f), accent);
-        Block("RepisaDer", new Vector2(8f, 3.2f), new Vector2(4f, 0.5f), accent);
+        GameObject vrFloor = WallBlock("Suelo", new Vector2(0f, -0.5f), new Vector2(32f, 1f), stone);
+        GameObject vrWallL = WallBlock("MuroIzq", new Vector2(-15.5f, 7f), new Vector2(1f, 16f), stone);
+        GameObject vrWallR = WallBlock("MuroDer", new Vector2(15.5f, 7f), new Vector2(1f, 16f), stone);
+        GameObject vrCeil = WallBlock("Techo", new Vector2(0f, 14.5f), new Vector2(32f, 1f), stone);
+        GameObject vrLedgeL = Block("RepisaIzq", new Vector2(-8f, 3.2f), new Vector2(4f, 0.5f), accent);
+        GameObject vrLedgeR = Block("RepisaDer", new Vector2(8f, 3.2f), new Vector2(4f, 0.5f), accent);
+        // NavMesh 2D: lo sólido de la sala es obstáculo; el aire entre muros es la zona de vuelo
+        NavObstacle(vrFloor, vrWallL, vrWallR, vrCeil, vrLedgeL, vrLedgeR);
+        BuildFlyingNavMesh(new Vector2(0f, 7f), new Vector2(29f, 13f));
         Decor(PrimitiveType.Cube, "Fondo", new Vector3(0f, 7f, 4f), new Vector3(32f, 16f, 0.5f), back);
         for (float x = -12f; x <= 12f; x += 6f)
             BackgroundColumn("Columna", x, 0f, 10f, 2f, 1.1f, stone);
@@ -523,6 +525,7 @@ public static partial class ICBuild
         }
 
         v.AddComponent<Health>();
+        v.AddComponent<ImpactFeedback>(); // chispas, humo y sacudida de cámara
         VampireController vc = v.AddComponent<VampireController>();
         Set(vc, "data", vampireData);
         Set(vc, "visual", visual.transform);
@@ -554,7 +557,13 @@ public static partial class ICBuild
         Set(bm, "data", vampireData);
         Set(bm, "vampire", vc);
         Set(bm, "player", player.GetComponent<PlayerController>());
-        Set(bm, "cameraFollow", cam.GetComponent<CameraFollow2D>());
+        Set(bm, "cameraDirector", lastDirector);
+        // Segunda pelea: dos murciélagos (cilindros provisionales) que persiguen con NavMeshAgent
+        Set(bm, "secondFightBats", new object[]
+        {
+            MakeBat("Murcielago_1", new Vector3(-10f, 9f, 0f)),
+            MakeBat("Murcielago_2", new Vector3(10f, 9f, 0f)),
+        });
         Set(bm, "dialog", dialog);
         Set(bm, "bossBar", bar);
         Set(bm, "fadeImage", fade);
