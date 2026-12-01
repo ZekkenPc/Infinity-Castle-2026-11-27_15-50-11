@@ -322,6 +322,7 @@ MonoBehaviour:
     m_Bits: 128
   warningColor: {r: 1, g: 0.85, b: 0.1, a: 1}
   hurtColor: {r: 1, g: 1, b: 1, a: 1}
+  destroyDelay: 0.3
 --- !u!114 &356753615240311380
 MonoBehaviour:
   m_ObjectHideFlags: 0

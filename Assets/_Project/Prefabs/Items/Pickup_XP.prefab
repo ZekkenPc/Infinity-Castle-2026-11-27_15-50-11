@@ -123,6 +123,10 @@ MonoBehaviour:
   magnetSpeed: 12
   visual: {fileID: 647834741231627884}
   spinSpeed: 120
+  weaponPromptRadius: 1.1
+  promptHeight: 1.3
+  promptSize: 3.2
+  promptFont: {fileID: 11400000, guid: ad1b11454247edc4aa53a25758376fdc, type: 2}
 --- !u!1 &5823432842960257815
 GameObject:
   m_ObjectHideFlags: 0
