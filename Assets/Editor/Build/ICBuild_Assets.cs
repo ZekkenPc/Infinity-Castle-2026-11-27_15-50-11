@@ -184,12 +184,18 @@ public static partial class ICBuild
         // Visual: contenedor que gira al cambiar de dirección (la "espada" apunta al frente)
         GameObject visual = new GameObject("Visual");
         visual.transform.SetParent(root.transform, false);
-        Prim(PrimitiveType.Capsule, "Cuerpo", visual.transform, Vector3.zero, new Vector3(0.8f, 0.9f, 0.8f),
-             Mat("Jugador", new Color(0.25f, 0.45f, 0.85f)));
-        Prim(PrimitiveType.Cube, "Brazo", visual.transform, new Vector3(0.45f, 0.1f, 0f), new Vector3(0.5f, 0.14f, 0.14f),
-             Mat("JugadorBrazo", new Color(0.95f, 0.8f, 0.6f)));
-        Prim(PrimitiveType.Sphere, "Cabeza", visual.transform, new Vector3(0.12f, 0.62f, 0f), new Vector3(0.45f, 0.45f, 0.45f),
-             Mat("JugadorCabeza", new Color(0.95f, 0.8f, 0.6f)));
+
+        // Modelo 3D animado (Models/Player/Player.fbx); si no existe, figuras simples
+        bool hasModel = TryAddPlayerModel(visual.transform);
+        if (!hasModel)
+        {
+            Prim(PrimitiveType.Capsule, "Cuerpo", visual.transform, Vector3.zero, new Vector3(0.8f, 0.9f, 0.8f),
+                 Mat("Jugador", new Color(0.25f, 0.45f, 0.85f)));
+            Prim(PrimitiveType.Cube, "Brazo", visual.transform, new Vector3(0.45f, 0.1f, 0f), new Vector3(0.5f, 0.14f, 0.14f),
+                 Mat("JugadorBrazo", new Color(0.95f, 0.8f, 0.6f)));
+            Prim(PrimitiveType.Sphere, "Cabeza", visual.transform, new Vector3(0.12f, 0.62f, 0f), new Vector3(0.45f, 0.45f, 0.45f),
+                 Mat("JugadorCabeza", new Color(0.95f, 0.8f, 0.6f)));
+        }
 
         GameObject groundCheck = new GameObject("GroundCheck");
         groundCheck.transform.SetParent(root.transform, false);
@@ -225,6 +231,8 @@ public static partial class ICBuild
         Set(spells, "groundLayer", MaskGround);
 
         root.AddComponent<PlayerPotions>();
+
+        if (hasModel) root.AddComponent<PlayerAnimator>();
 
         EnsureFolder(PrefabDir + "/Player");
         playerPrefab = PrefabUtility.SaveAsPrefabAsset(root, PrefabDir + "/Player/Player.prefab");
