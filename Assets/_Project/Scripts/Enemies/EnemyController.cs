@@ -32,8 +32,14 @@ public class EnemyController : MonoBehaviour
     [SerializeField] private Color warningColor = new Color(1f, 0.85f, 0.1f);
     [SerializeField] private Color hurtColor = Color.white;
 
+    [Header("Muerte")]
+    [Tooltip("Segundos antes de desaparecer al morir (más largo si el modelo tiene animación de muerte)")]
+    [SerializeField] private float destroyDelay = 0.3f;
+
     /// <summary>Se dispara cuando cualquier enemigo muere (puertas, puntaje, libro).</summary>
     public static event Action<EnemyController> OnAnyEnemyDied;
+    /// <summary>Se dispara al empezar el aviso de un ataque (animación del golpe).</summary>
+    public event Action OnAttackWindup;
 
     public string DisplayName => displayName;
     public string CastleName => castleName;
@@ -220,7 +226,10 @@ public class EnemyController : MonoBehaviour
 
         switch (newState)
         {
-            case State.Windup: stateTimer = data.attackWindup; break;
+            case State.Windup:
+                stateTimer = data.attackWindup;
+                OnAttackWindup?.Invoke();
+                break;
             case State.Attack: stateTimer = data.attackDuration; break;
             case State.Cooldown: stateTimer = data.attackCooldown; break;
             case State.Hurt: stateTimer = data.hurtTime; break;
@@ -255,7 +264,7 @@ public class EnemyController : MonoBehaviour
         if (data != null) GameManager.Instance.AddScore(data.scoreValue);
         OnAnyEnemyDied?.Invoke(this);
 
-        Destroy(gameObject, 0.3f);
+        Destroy(gameObject, destroyDelay);
     }
 
     // ---------------- Utilidades ----------------

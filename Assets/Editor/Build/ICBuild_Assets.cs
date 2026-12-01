@@ -358,14 +358,20 @@ public static partial class ICBuild
             GameObject visual = new GameObject("Visual");
             visual.transform.SetParent(root.transform, false);
 
-            // El cuerpo debe ser el primer renderer del visual (el script cambia su color)
-            GameObject body = Prim(d.shape, "Cuerpo", visual.transform, Vector3.zero, d.bodyScale, Mat("Enemigo_" + d.file, d.color));
-            if (d.horizontal) body.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+            // Modelo 3D animado (Models/<archivo>/<archivo>.fbx), del alto del collider; si no existe, figuras simples
+            bool hasModel = !d.horizontal &&
+                            TryAddModel(visual.transform, d.file, d.colSize.y, -d.colSize.y * 0.5f) != null;
+            if (!hasModel)
+            {
+                // El cuerpo debe ser el primer renderer del visual (el script cambia su color)
+                GameObject body = Prim(d.shape, "Cuerpo", visual.transform, Vector3.zero, d.bodyScale, Mat("Enemigo_" + d.file, d.color));
+                if (d.horizontal) body.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
 
-            // Hocico: indica hacia dónde mira
-            Prim(PrimitiveType.Cube, "Hocico", visual.transform,
-                 new Vector3(d.colSize.x * 0.5f, d.colSize.y * 0.1f, 0f), new Vector3(0.3f, 0.14f, 0.14f),
-                 Mat("EnemigoHocico", new Color(1f, 0.95f, 0.7f)));
+                // Hocico: indica hacia dónde mira
+                Prim(PrimitiveType.Cube, "Hocico", visual.transform,
+                     new Vector3(d.colSize.x * 0.5f, d.colSize.y * 0.1f, 0f), new Vector3(0.3f, 0.14f, 0.14f),
+                     Mat("EnemigoHocico", new Color(1f, 0.95f, 0.7f)));
+            }
 
             GameObject attackVisual = Prim(PrimitiveType.Cube, "AttackVisual", root.transform, Vector3.zero, Vector3.one,
                                            Mat("AtaqueEnemigo", new Color(1f, 0.45f, 0.1f)));
@@ -381,6 +387,14 @@ public static partial class ICBuild
             Set(ec, "attackVisual", attackVisual);
             Set(ec, "groundLayer", MaskGround);
             Set(ec, "playerLayer", MaskPlayer);
+
+            if (hasModel)
+            {
+                root.AddComponent<CreatureAnimator>();
+                Set(ec, "destroyDelay", 1.8f); // deja ver la animación de muerte
+                // Con textura, el blanco no se nota: el golpe tiñe de rojo
+                Set(ec, "hurtColor", new Color(1f, 0.45f, 0.45f));
+            }
 
             EnemyDrops drops = root.AddComponent<EnemyDrops>();
             Set(drops, "table", dropTable);

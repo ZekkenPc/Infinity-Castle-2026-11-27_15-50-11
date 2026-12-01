@@ -475,12 +475,18 @@ public static partial class ICBuild
 
         GameObject visual = new GameObject("Visual");
         visual.transform.SetParent(v.transform, false);
-        Prim(PrimitiveType.Capsule, "Cuerpo", visual.transform, Vector3.zero, new Vector3(1.2f, 1.2f, 1.2f),
-             Mat("Vampiro", new Color(0.25f, 0.1f, 0.3f)));
-        Prim(PrimitiveType.Cube, "Capa", visual.transform, new Vector3(-0.55f, 0f, 0.2f), new Vector3(0.25f, 2.2f, 1.0f),
-             Mat("VampiroCapa", new Color(0.5f, 0.05f, 0.1f)));
-        Prim(PrimitiveType.Cube, "Colmillo", visual.transform, new Vector3(0.65f, 0.5f, 0f), new Vector3(0.4f, 0.18f, 0.18f),
-             Mat("VampiroColmillo", new Color(1f, 1f, 0.9f)));
+
+        // Modelo 3D animado (Models/Vampiro/Vampiro.fbx), del alto del collider; si no existe, figuras simples
+        bool vampModel = TryAddModel(visual.transform, "Vampiro", col.size.y, -col.size.y * 0.5f) != null;
+        if (!vampModel)
+        {
+            Prim(PrimitiveType.Capsule, "Cuerpo", visual.transform, Vector3.zero, new Vector3(1.2f, 1.2f, 1.2f),
+                 Mat("Vampiro", new Color(0.25f, 0.1f, 0.3f)));
+            Prim(PrimitiveType.Cube, "Capa", visual.transform, new Vector3(-0.55f, 0f, 0.2f), new Vector3(0.25f, 2.2f, 1.0f),
+                 Mat("VampiroCapa", new Color(0.5f, 0.05f, 0.1f)));
+            Prim(PrimitiveType.Cube, "Colmillo", visual.transform, new Vector3(0.65f, 0.5f, 0f), new Vector3(0.4f, 0.18f, 0.18f),
+                 Mat("VampiroColmillo", new Color(1f, 1f, 0.9f)));
+        }
 
         GameObject attackVisual = Prim(PrimitiveType.Cube, "AttackVisual", v.transform, Vector3.zero, Vector3.one,
                                        Mat("AtaqueEnemigo", new Color(1f, 0.45f, 0.1f)));
@@ -496,6 +502,12 @@ public static partial class ICBuild
         Set(vc, "groundLayer", MaskGround);
         Set(vc, "leftLimit", left);
         Set(vc, "rightLimit", right);
+        if (vampModel)
+        {
+            v.AddComponent<CreatureAnimator>();
+            Set(vc, "deathAnimTime", 1.6f); // cae antes de encogerse
+            Set(vc, "hitFlashColor", new Color(1f, 0.45f, 0.45f));
+        }
 
         GameObject player = SpawnPlayer(new Vector3(-10f, 1.2f, 0f), "Lobby", true);
         Follow(cam, player.transform, new Vector2(-16f, -1f), new Vector2(16f, 15f));

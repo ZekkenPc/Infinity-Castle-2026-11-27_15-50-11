@@ -6,70 +6,77 @@ using UnityEditor.Animations;
 using UnityEngine;
 
 /// <summary>
-/// Modelo 3D animado del jugador (exportado de Tripo).
-/// Si existe Assets/_Project/Models/Player/Player.fbx, el constructor lo coloca dentro de "Visual"
-/// en lugar de las cápsulas, crea su material y su Animator Controller.
-/// Si el archivo no existe, el jugador vuelve a usar las figuras simples.
+/// Personajes 3D animados (exportados de Tripo): jugador, enemigos y el Vampiro.
+/// Si existe Assets/_Project/Models/&lt;Nombre&gt;/&lt;Nombre&gt;.fbx, el constructor lo coloca dentro de "Visual"
+/// en lugar de las figuras simples, crea su material (con &lt;Nombre&gt;_BaseColor.jpg) y su Animator Controller.
+/// Si el archivo no existe, ese personaje sigue usando las figuras simples.
 /// </summary>
 public static partial class ICBuild
 {
-    private const string PlayerModelDir = Root + "/Models/Player";
-    private const string PlayerModelPath = PlayerModelDir + "/Player.fbx";
-    private const string PlayerTexturePath = PlayerModelDir + "/Player_BaseColor.jpg";
-    private const string PlayerAnimDir = Root + "/Animations/Player";
+    private const string ModelsDir = Root + "/Models";
+    private const string AnimDir = Root + "/Animations";
+    private const string PlayerModelPath = ModelsDir + "/Player/Player.fbx";
+    private const string PlayerAnimDir = AnimDir + "/Player";
 
-    // Debe coincidir con el CapsuleCollider2D del jugador (alto 1.8, centrado en la raíz)
-    private const float PlayerModelHeight = 1.8f;
-    private const float PlayerFeetY = -0.9f;
-    // Los modelos humanoides miran a +Z; girado 90° mira a +X (derecha), que es "FacingRight"
-    private const float PlayerModelYaw = 90f;
+    // Los modelos humanoides miran a +Z; girado 90° mira a +X (derecha), que es "mirar a la derecha"
+    private const float ModelYaw = 90f;
 
-    /// <summary>Coloca el modelo animado dentro de <paramref name="visual"/>. Devuelve false si no hay modelo.</summary>
-    private static bool TryAddPlayerModel(Transform visual)
+    private static string ModelPath(string name) => $"{ModelsDir}/{name}/{name}.fbx";
+
+    /// <summary>Jugador: alto 1.8 como su CapsuleCollider2D (centrado en la raíz).</summary>
+    private static bool TryAddPlayerModel(Transform visual) =>
+        TryAddModel(visual, "Player", 1.8f, -0.9f, true) != null;
+
+    /// <summary>
+    /// Coloca el modelo animado &lt;name&gt; dentro de <paramref name="visual"/>, escalado a <paramref name="height"/>
+    /// con los pies en <paramref name="feetY"/>. Devuelve su Animator, o null si no hay modelo.
+    /// </summary>
+    private static Animator TryAddModel(Transform visual, string name, float height, float feetY, bool isPlayer = false)
     {
-        GameObject fbx = AssetDatabase.LoadAssetAtPath<GameObject>(PlayerModelPath);
-        if (fbx == null) return false;
+        string path = ModelPath(name);
+        if (AssetDatabase.LoadAssetAtPath<GameObject>(path) == null) return null;
 
-        EnsurePlayerModelImported();
-        fbx = AssetDatabase.LoadAssetAtPath<GameObject>(PlayerModelPath);
+        EnsureModelImported(path);
+        GameObject fbx = AssetDatabase.LoadAssetAtPath<GameObject>(path);
 
-        Avatar avatar = AssetDatabase.LoadAllAssetsAtPath(PlayerModelPath).OfType<Avatar>().FirstOrDefault();
+        Avatar avatar = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Avatar>().FirstOrDefault();
         if (avatar == null || !avatar.isValid || !avatar.isHuman)
-            Debug.LogWarning("Infinity Castle: el avatar Humanoid de Player.fbx no es válido. " +
+            Debug.LogWarning($"Infinity Castle: el avatar Humanoid de {name}.fbx no es válido. " +
                              "Revisa la pestaña Rig del FBX (Configure...).");
 
         // Contenedor girado: "Visual" sigue rotando 0/180° para mirar a la derecha/izquierda
         GameObject holder = new GameObject("Modelo");
         holder.transform.SetParent(visual, false);
-        holder.transform.localRotation = Quaternion.Euler(0f, PlayerModelYaw, 0f);
+        holder.transform.localRotation = Quaternion.Euler(0f, ModelYaw, 0f);
 
         GameObject model = (GameObject)PrefabUtility.InstantiatePrefab(fbx);
         model.transform.SetParent(holder.transform, false);
-        FitModel(model, PlayerModelHeight, PlayerFeetY);
+        FitModel(model, height, feetY);
 
-        Material mat = PlayerMaterial();
+        // El cuerpo (primer renderer) es el que los scripts tiñen al avisar o recibir daño
+        Material mat = ModelMaterial(name);
         foreach (Renderer r in model.GetComponentsInChildren<Renderer>())
             r.sharedMaterials = Enumerable.Repeat(mat, Mathf.Max(1, r.sharedMaterials.Length)).ToArray();
 
         Animator animator = model.GetComponent<Animator>();
         if (animator == null) animator = model.AddComponent<Animator>();
         animator.avatar = avatar;
-        animator.runtimeAnimatorController = BuildPlayerAnimatorController();
+        animator.runtimeAnimatorController = isPlayer ? BuildPlayerAnimatorController() : BuildCreatureAnimatorController(name);
         animator.applyRootMotion = false;
         animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-        return true;
+        return animator;
     }
 
-    /// <summary>Si el FBX se importó antes de que existiera PlayerModelImporter, lo reimporta con la configuración correcta.</summary>
-    private static void EnsurePlayerModelImported()
+    /// <summary>Si el FBX se importó con otra configuración (o antes que CharacterModelImporter), lo reimporta.</summary>
+    private static void EnsureModelImported(string path)
     {
-        ModelImporter importer = AssetImporter.GetAtPath(PlayerModelPath) as ModelImporter;
+        ModelImporter importer = AssetImporter.GetAtPath(path) as ModelImporter;
         if (importer == null) return;
 
         bool hasClips = importer.clipAnimations != null && importer.clipAnimations.Length > 0;
-        bool upToDate = importer.userData == PlayerModelImporter.ImporterVersion;
+        bool upToDate = importer.userData == CharacterModelImporter.ImporterVersion;
         if (importer.animationType != ModelImporterAnimationType.Human || !hasClips || !upToDate)
-            AssetDatabase.ImportAsset(PlayerModelPath, ImportAssetOptions.ForceUpdate);
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
     }
 
     /// <summary>Escala el modelo a la altura indicada y apoya los pies en <paramref name="feetY"/>, centrado en X/Z.</summary>
@@ -116,9 +123,10 @@ public static partial class ICBuild
         return b;
     }
 
-    private static Material PlayerMaterial()
+    private static Material ModelMaterial(string name)
     {
-        string path = PlayerModelDir + "/Mat_Player.mat";
+        string dir = $"{ModelsDir}/{name}";
+        string path = $"{dir}/Mat_{name}.mat";
         Material m = AssetDatabase.LoadAssetAtPath<Material>(path);
         if (m == null)
         {
@@ -128,7 +136,7 @@ public static partial class ICBuild
             AssetDatabase.CreateAsset(m, path);
         }
 
-        Texture2D tex = AssetDatabase.LoadAssetAtPath<Texture2D>(PlayerTexturePath);
+        Texture2D tex = AssetDatabase.LoadAssetAtPath<Texture2D>($"{dir}/{name}_BaseColor.jpg");
         if (tex != null)
         {
             m.mainTexture = tex;
@@ -142,15 +150,18 @@ public static partial class ICBuild
         return m;
     }
 
-    // ============================================================ ANIMATOR
-
-    private static AnimatorController BuildPlayerAnimatorController()
-    {
-        Dictionary<string, AnimationClip> clips = AssetDatabase.LoadAllAssetsAtPath(PlayerModelPath)
+    private static Dictionary<string, AnimationClip> LoadClips(string modelPath) =>
+        AssetDatabase.LoadAllAssetsAtPath(modelPath)
             .OfType<AnimationClip>()
             .Where(c => !c.name.StartsWith("__preview__"))
             .GroupBy(c => c.name)
             .ToDictionary(g => g.Key, g => g.First());
+
+    // ============================================================ ANIMATOR
+
+    private static AnimatorController BuildPlayerAnimatorController()
+    {
+        Dictionary<string, AnimationClip> clips = LoadClips(PlayerModelPath);
 
         AnimationClip Clip(string n) => clips.TryGetValue(n, out AnimationClip c) ? c : null;
         AnimationClip idle = Clip("Idle"), walk = Clip("Walk"), run = Clip("Run"), jump = Clip("Jump");
@@ -285,6 +296,91 @@ public static partial class ICBuild
         }
         AssetDatabase.CreateAsset(mask, path);
         return mask;
+    }
+
+    // ============================================================ ANIMATOR DE ENEMIGOS Y VAMPIRO
+
+    /// <summary>
+    /// Enemigos y Vampiro: Idle/Walk según la velocidad, Attack (trigger, cuerpo completo: se detienen al atacar)
+    /// y Death. Parámetros: Speed (float), Attack (trigger), Dead (bool). Lo maneja CreatureAnimator.
+    /// </summary>
+    private static AnimatorController BuildCreatureAnimatorController(string name)
+    {
+        Dictionary<string, AnimationClip> clips = LoadClips(ModelPath(name));
+        AnimationClip Clip(string n) => clips.TryGetValue(n, out AnimationClip c) ? c : null;
+        AnimationClip idle = Clip("Idle"), walk = Clip("Walk"), attack = Clip("Attack"), death = Clip("Death");
+        if (idle == null) idle = walk;
+
+        string missing = string.Join(", ", new[] { "Idle", "Walk", "Attack", "Death" }.Where(n => Clip(n) == null));
+        if (missing.Length > 0)
+            Debug.Log($"Infinity Castle: {name}.fbx no trae: {missing}. Se usan las que haya.");
+
+        string dir = $"{AnimDir}/{name}";
+        EnsureFolder(AnimDir);
+        EnsureFolder(dir);
+        string path = $"{dir}/{name}.controller";
+        AssetDatabase.DeleteAsset(path);
+        AnimatorController ctrl = AnimatorController.CreateAnimatorControllerAtPath(path);
+
+        ctrl.AddParameter("Speed", AnimatorControllerParameterType.Float);
+        ctrl.AddParameter("Attack", AnimatorControllerParameterType.Trigger);
+        ctrl.AddParameter("Dead", AnimatorControllerParameterType.Bool);
+
+        AnimatorStateMachine sm = ctrl.layers[0].stateMachine;
+
+        AnimatorState loco;
+        if (walk != null && idle != walk)
+        {
+            loco = ctrl.CreateBlendTreeInController("Locomotion", out BlendTree tree, 0);
+            tree.blendParameter = "Speed";
+            tree.useAutomaticThresholds = false;
+            tree.children = new[]
+            {
+                new ChildMotion { motion = idle, threshold = 0f, timeScale = 1f },
+                // Los enemigos caminan a 2.5–5 m/s; acelerar los pasos evita que "patinen"
+                new ChildMotion { motion = walk, threshold = 1.5f, timeScale = 1.5f },
+            };
+        }
+        else
+        {
+            loco = sm.AddState("Idle");
+            loco.motion = idle; // el Vampiro no camina: se desliza con los brazos cruzados
+        }
+        sm.defaultState = loco;
+
+        if (attack != null)
+        {
+            AnimatorState atk = sm.AddState("Attack");
+            atk.motion = attack;
+            // El clip dura ~1.6–2.3 s; a 2.5x el golpe cae justo al terminar el aviso (windup)
+            atk.speed = 2.5f;
+
+            AnimatorStateTransition enter = sm.AddAnyStateTransition(atk);
+            enter.hasExitTime = false;
+            enter.duration = 0.05f;
+            enter.canTransitionToSelf = true;
+            enter.AddCondition(AnimatorConditionMode.If, 0f, "Attack");
+            enter.AddCondition(AnimatorConditionMode.IfNot, 0f, "Dead");
+
+            AnimatorStateTransition back = atk.AddTransition(loco);
+            back.hasExitTime = true;
+            back.exitTime = 0.9f;
+            back.duration = 0.15f;
+        }
+
+        AnimatorState dead = sm.AddState("Death");
+        dead.motion = death != null ? death : idle;
+        dead.speed = 1.6f; // cae en ~1.6 s (antes de que el enemigo desaparezca)
+
+        AnimatorStateTransition toDead = sm.AddAnyStateTransition(dead);
+        toDead.hasExitTime = false;
+        toDead.duration = 0.1f;
+        toDead.canTransitionToSelf = false;
+        toDead.AddCondition(AnimatorConditionMode.If, 0f, "Dead");
+
+        EditorUtility.SetDirty(ctrl);
+        AssetDatabase.SaveAssets();
+        return ctrl;
     }
 }
 #endif

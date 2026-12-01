@@ -37,7 +37,13 @@ public class VampireController : MonoBehaviour
     [SerializeField] private Color phase2Color = new Color(0.8f, 0.05f, 0.1f);
     [SerializeField] private Color hitFlashColor = Color.white;
 
+    [Header("Muerte")]
+    [Tooltip("Segundos de la animación de muerte antes de encogerse (0 = se encoge de inmediato)")]
+    [SerializeField] private float deathAnimTime = 0f;
+
     public bool IsDead => state == State.Dead;
+    /// <summary>Se dispara al empezar el aviso de un zarpazo o de un lanzamiento (animación del ataque).</summary>
+    public event System.Action OnAttackWindup;
 
     private Rigidbody2D rb;
     private Health health;
@@ -378,6 +384,8 @@ public class VampireController : MonoBehaviour
     {
         if (visual == null) yield break;
 
+        if (deathAnimTime > 0f) yield return new WaitForSeconds(deathAnimTime);
+
         Vector3 start = visual.localScale;
         float t = 0f;
         const float duration = 1.2f;
@@ -404,6 +412,7 @@ public class VampireController : MonoBehaviour
         state = newState;
         stateTimer = timer;
         if (newState != State.Melee && attackVisual != null) attackVisual.SetActive(false);
+        if (newState == State.MeleeWindup || newState == State.CastWindup) OnAttackWindup?.Invoke();
     }
 
     private void FindPlayer()

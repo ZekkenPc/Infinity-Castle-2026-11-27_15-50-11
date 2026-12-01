@@ -88,14 +88,14 @@ public static partial class ICBuild
         Foe("Enano_Guardian", -7f, 0f);
         Foe("Enano_Guardian", -4.6f, 0f);
         Foe("Enano_Guardian", -9f, 4.8f);
-        Foe("Valquiria", 9f, 7.2f);
+        Foe("Enano_Guardian", 9f, 7.2f);
         Foe("Enano_Guardian", 9f, 12f);
-        Foe("Valquiria", -8f, 14.4f);
-        Foe("Valquiria", 9f, 16.8f);
-        Foe("Dragon_Fafnir", 10f, 21.6f);
-        Foe("Valquiria", 10f, 26.4f);
+        Foe("Enano_Guardian", -8f, 14.4f);
+        Foe("Enano_Guardian", 9f, 16.8f);
+        Foe("Enano_Guardian", 10f, 21.6f);
+        Foe("Enano_Guardian", 10f, 26.4f);
         Foe("Enano_Guardian", -9f, 28.8f);
-        Foe("Dragon_Fafnir", -9f, 33.6f);
+        Foe("Enano_Guardian", -9f, 33.6f);
     }
 
     private static FloorSpec Spec_Piso1()
@@ -137,18 +137,18 @@ public static partial class ICBuild
         Pillar("ColDer4", 13.4f, 15f, 0f, 33.1f);
         Ramp("RampaSuelo", -9f, 0f, -4f, 2.4f);
         Ramp("RampaCruce", 4f, 12f, 8.5f, 14.4f);
-        Foe("Perro_Fantasma", 6f, 0f);
-        Foe("Perro_Fantasma", 11f, 0f);
-        Foe("Gaitero_Fantasma", 10f, 4.8f);
+        Foe("Bruja", 6f, 0f);
+        Foe("Bruja", 11f, 0f);
+        Foe("Bruja", 10f, 4.8f);
         Foe("Bruja", 0f, 7.2f);
-        Foe("Gaitero_Fantasma", -10f, 9.6f);
+        Foe("Bruja", -10f, 9.6f);
         Foe("Bruja", 0f, 12f);
-        Foe("Perro_Fantasma", 11.5f, 14.4f);
+        Foe("Bruja", 11.5f, 14.4f);
         Foe("Bruja", 1f, 16.8f);
-        Foe("Gaitero_Fantasma", -10f, 19.2f);
-        Foe("Perro_Fantasma", 10f, 24f);
+        Foe("Bruja", -10f, 19.2f);
+        Foe("Bruja", 10f, 24f);
         Foe("Bruja", 0f, 26.4f);
-        Foe("Gaitero_Fantasma", -10f, 28.8f);
+        Foe("Bruja", -10f, 28.8f);
         Foe("Bruja", 10f, 33.6f);
     }
 
@@ -193,21 +193,21 @@ public static partial class ICBuild
         Ramp("RampaSuelo", -3f, 0f, 1.5f, 1.5f);
         Ramp("RampaCruce1", -3.3f, 18.3f, 1.5f, 15.9f);
         Ramp("RampaCruce2", -3.3f, 32.7f, 1.5f, 30.3f);
-        Foe("Iele", -7.5f, 0f);
+        Foe("Strigoi", -7.5f, 0f);
         Foe("Strigoi", 4.5f, 1.5f);
-        Foe("Iele", 7.5f, 1.5f);
+        Foe("Strigoi", 7.5f, 1.5f);
         Foe("Strigoi", 10.5f, 1.5f);
-        Foe("Iele", 13f, 1.5f);
+        Foe("Strigoi", 13f, 1.5f);
         Foe("Strigoi", -10f, 3.9f);
-        Foe("Iele", 10f, 6.3f);
+        Foe("Strigoi", 10f, 6.3f);
         Foe("Strigoi", -9f, 8.7f);
-        Foe("Iele", 10f, 11.1f);
+        Foe("Strigoi", 10f, 11.1f);
         Foe("Strigoi", -9f, 13.5f);
-        Foe("Iele", 11f, 15.9f);
+        Foe("Strigoi", 11f, 15.9f);
         Foe("Strigoi", -10f, 18.3f);
-        Foe("Iele", 10f, 20.7f);
+        Foe("Strigoi", 10f, 20.7f);
         Foe("Strigoi", -9f, 23.1f);
-        Foe("Iele", 10f, 25.5f);
+        Foe("Strigoi", 10f, 25.5f);
         Foe("Strigoi", -9f, 27.9f);
     }
 
