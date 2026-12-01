@@ -46,5 +46,20 @@ public static class DebugCheats
     {
         if (Playing()) GameManager.Instance.SpellsUnlocked = true;
     }
+
+    /// <summary>
+    /// Va directo a la segunda pelea contra el Vampiro (la de los murciélagos con NavMesh),
+    /// con hechizos y salto de pared como después del primer encuentro.
+    /// </summary>
+    [MenuItem("Infinity Castle/Pruebas/Ir a la segunda pelea del Vampiro")]
+    public static void SecondVampireFight()
+    {
+        if (!Playing()) return;
+        GameManager gm = GameManager.Instance;
+        gm.VampireEncounters = Mathf.Max(1, gm.VampireEncounters);
+        gm.SpellsUnlocked = true;
+        gm.UnlockAbility(Ability.WallJump);
+        UnityEngine.SceneManagement.SceneManager.LoadScene("VampireRoom");
+    }
 }
 #endif
