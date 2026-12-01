@@ -48,6 +48,8 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private Transform visual;
     [Tooltip("Cuánto baja el visual al estar tumbado (para que quede sobre el suelo)")]
     [SerializeField] private float lyingOffsetY = -0.5f;
+    [Tooltip("Gira el visual 90° al estar tumbado. Desactívalo si el modelo tiene su propia animación de tumbado (PlayerAnimator).")]
+    [SerializeField] private bool rotateVisualWhenLying = true;
 
     [Header("Pruebas")]
     [Tooltip("Activa todas las habilidades sin importar lo desbloqueado (solo para probar)")]
@@ -287,7 +289,7 @@ public class PlayerController : MonoBehaviour
 
         if (visual == null) return;
 
-        if (LyingDown)
+        if (LyingDown && rotateVisualWhenLying)
         {
             // Tumbado: el modelo se acuesta de lado
             visual.localRotation = Quaternion.Euler(0f, 0f, FacingRight ? -90f : 90f);

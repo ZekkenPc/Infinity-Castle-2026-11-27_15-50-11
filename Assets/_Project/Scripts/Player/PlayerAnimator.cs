@@ -5,7 +5,7 @@ using UnityEngine;
 /// No mueve nada: solo lee lo que ya hacen PlayerController, PlayerCombat, Health y PlayerLife.
 ///
 /// Parámetros del Animator (los crea el constructor en Player.controller):
-/// Speed (float), Grounded (bool), Attack (trigger), Hit (trigger), Dead (bool).
+/// Speed (float), Grounded (bool), Attack (trigger), Hit (trigger), Dead (bool), Lying (bool).
 /// </summary>
 [RequireComponent(typeof(PlayerController))]
 public class PlayerAnimator : MonoBehaviour
@@ -19,6 +19,10 @@ public class PlayerAnimator : MonoBehaviour
     private static readonly int AttackId = Animator.StringToHash("Attack");
     private static readonly int HitId = Animator.StringToHash("Hit");
     private static readonly int DeadId = Animator.StringToHash("Dead");
+    private static readonly int LyingId = Animator.StringToHash("Lying");
+    private static readonly int LyingStateId = Animator.StringToHash("Tendido");
+
+    private bool wasLying;
 
     private PlayerController controller;
     private PlayerCombat combat;
@@ -63,12 +67,29 @@ public class PlayerAnimator : MonoBehaviour
     {
         if (animator == null) return;
 
-        // Tumbado (inicio del tutorial): se congela la pose en lugar de caminar en el suelo
-        animator.speed = controller.LyingDown ? 0f : 1f;
+        UpdateLying();
 
         bool grounded = controller.IsGrounded || controller.IsWallSliding;
         animator.SetFloat(SpeedId, Mathf.Abs(rb.linearVelocity.x), 0.05f, Time.deltaTime);
         animator.SetBool(GroundedId, grounded);
+    }
+
+    /// <summary>Tumbado (inicio del tutorial): salta directo a la pose final del estado "Tendido".</summary>
+    private void UpdateLying()
+    {
+        bool lyingNow = controller.LyingDown;
+        animator.SetBool(LyingId, lyingNow);
+
+        if (lyingNow && !wasLying)
+        {
+            animator.Play(LyingStateId, 0, 0.999f);
+            SetUpperBodyWeight(0f);
+        }
+        else if (!lyingNow && wasLying && !IsDead())
+        {
+            SetUpperBodyWeight(1f);
+        }
+        wasLying = lyingNow;
     }
 
     private void HandleAttack()

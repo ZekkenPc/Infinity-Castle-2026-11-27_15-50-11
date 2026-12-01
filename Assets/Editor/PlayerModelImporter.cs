@@ -17,12 +17,17 @@ using UnityEngine;
 public class PlayerModelImporter : AssetPostprocessor
 {
     public const string ModelFolder = "Assets/_Project/Models/Player/";
+    /// <summary>Cambia este valor al modificar la configuración: el constructor reimporta el FBX si no coincide.</summary>
+    public const string ImporterVersion = "PlayerModelImporter v2";
 
     // El ataque generado por IA dura ~5 s, pero el golpe solo ocurre entre 0.5 s y 2.1 s.
     // El resto es el personaje quieto, que se aprovecha como Idle si el FBX no trae uno.
     private const float LongClipSeconds = 3f;
     private static readonly Vector2 AttackWindow = new Vector2(0.5f, 2.1f);
     private static readonly Vector2 IdleWindowFromAttack = new Vector2(2.4f, 4.9f);
+
+    // Al subir este número Unity reimporta solo el FBX con la nueva configuración
+    public override uint GetVersion() => 2;
 
     private bool IsPlayerModel => assetPath.StartsWith(ModelFolder) &&
                                   assetPath.EndsWith(".fbx", System.StringComparison.OrdinalIgnoreCase);
@@ -83,6 +88,7 @@ public class PlayerModelImporter : AssetPostprocessor
         }
 
         importer.clipAnimations = clips.ToArray();
+        importer.userData = ImporterVersion;
     }
 
     private static ModelImporterClipAnimation Configure(ModelImporterClipAnimation src, string name)
@@ -96,11 +102,14 @@ public class PlayerModelImporter : AssetPostprocessor
             lastFrame = src.lastFrame,
             loopTime = loop,
             loopPose = loop,
-            // Giro y altura dentro de la pose; el avance XZ queda como root motion (descartado)
+            // Giro y altura dentro de la pose; el avance XZ queda como root motion (descartado).
+            // Altura "basada en los pies": los pies quedan en el origen del modelo (el suelo).
+            // Con "Original" el cuerpo se hundía en el piso.
             lockRootRotation = true,
             keepOriginalOrientation = true,
             lockRootHeightY = true,
-            keepOriginalPositionY = true,
+            keepOriginalPositionY = false,
+            heightFromFeet = true,
             lockRootPositionXZ = false,
             keepOriginalPositionXZ = false,
         };

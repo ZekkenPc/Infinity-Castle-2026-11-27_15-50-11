@@ -67,7 +67,8 @@ public static partial class ICBuild
         if (importer == null) return;
 
         bool hasClips = importer.clipAnimations != null && importer.clipAnimations.Length > 0;
-        if (importer.animationType != ModelImporterAnimationType.Human || !hasClips)
+        bool upToDate = importer.userData == PlayerModelImporter.ImporterVersion;
+        if (importer.animationType != ModelImporterAnimationType.Human || !hasClips || !upToDate)
             AssetDatabase.ImportAsset(PlayerModelPath, ImportAssetOptions.ForceUpdate);
     }
 
@@ -84,12 +85,34 @@ public static partial class ICBuild
         model.transform.position += target - bottom;
     }
 
+    /// <summary>
+    /// Caja real de la malla en espacio mundial. En los SkinnedMeshRenderer se "hornea" la pose actual
+    /// y se miden los vértices: su .bounds en el editor es aproximado y dejaba el modelo hundido.
+    /// </summary>
     private static Bounds RendererBounds(GameObject go)
     {
-        Renderer[] rs = go.GetComponentsInChildren<Renderer>();
-        if (rs.Length == 0) return new Bounds(go.transform.position, Vector3.zero);
-        Bounds b = rs[0].bounds;
-        for (int i = 1; i < rs.Length; i++) b.Encapsulate(rs[i].bounds);
+        bool any = false;
+        Bounds b = new Bounds(go.transform.position, Vector3.zero);
+
+        void Add(Vector3 p)
+        {
+            if (!any) { b = new Bounds(p, Vector3.zero); any = true; }
+            else b.Encapsulate(p);
+        }
+
+        foreach (SkinnedMeshRenderer smr in go.GetComponentsInChildren<SkinnedMeshRenderer>())
+        {
+            var baked = new Mesh();
+            smr.BakeMesh(baked, true);
+            Matrix4x4 m = Matrix4x4.TRS(smr.transform.position, smr.transform.rotation, Vector3.one);
+            foreach (Vector3 v in baked.vertices) Add(m.MultiplyPoint3x4(v));
+            Object.DestroyImmediate(baked);
+        }
+
+        foreach (MeshFilter mf in go.GetComponentsInChildren<MeshFilter>())
+            if (mf.sharedMesh != null)
+                foreach (Vector3 v in mf.sharedMesh.vertices) Add(mf.transform.TransformPoint(v));
+
         return b;
     }
 
@@ -150,6 +173,7 @@ public static partial class ICBuild
         ctrl.AddParameter("Attack", AnimatorControllerParameterType.Trigger);
         ctrl.AddParameter("Hit", AnimatorControllerParameterType.Trigger);
         ctrl.AddParameter("Dead", AnimatorControllerParameterType.Bool);
+        ctrl.AddParameter("Lying", AnimatorControllerParameterType.Bool);
 
         // ---------------- Capa base: moverse, saltar, morir
         AnimatorStateMachine sm = ctrl.layers[0].stateMachine;
@@ -192,6 +216,16 @@ public static partial class ICBuild
         revive.hasExitTime = false;
         revive.duration = 0.1f;
         revive.AddCondition(AnimatorConditionMode.IfNot, 0f, "Dead");
+
+        // Tumbado (inicio del tutorial): pose final de la muerte, congelada. PlayerAnimator entra con Play().
+        AnimatorState lying = sm.AddState("Tendido");
+        lying.motion = dead.motion;
+        lying.speed = 0f;
+
+        AnimatorStateTransition standUp = lying.AddTransition(loco);
+        standUp.hasExitTime = false;
+        standUp.duration = 0.5f; // se levanta mezclando suavemente hacia la pose de pie
+        standUp.AddCondition(AnimatorConditionMode.IfNot, 0f, "Lying");
 
         // ---------------- Capa superior: atacar y recibir golpe sin dejar de correr
         ctrl.AddLayer("Ataque");

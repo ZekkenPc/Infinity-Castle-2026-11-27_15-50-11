@@ -267,7 +267,11 @@ public static partial class ICBuild
 
         root.AddComponent<PlayerPotions>();
 
-        if (hasModel) root.AddComponent<PlayerAnimator>();
+        if (hasModel)
+        {
+            root.AddComponent<PlayerAnimator>();
+            Set(pc, "rotateVisualWhenLying", false); // el modelo usa la pose de la animación de muerte
+        }
 
         EnsureFolder(PrefabDir + "/Player");
         playerPrefab = PrefabUtility.SaveAsPrefabAsset(root, PrefabDir + "/Player/Player.prefab");
