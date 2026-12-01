@@ -15,6 +15,10 @@ MonoBehaviour:
   castleName: Castillo de Edimburgo
   country: Escocia (Reino Unido)
   explorerQuote: "Huele a piedra mojada y a humo de turba. Conozco esta roca... y tengo la extra\xF1a sensaci\xF3n de que ella tambi\xE9n me conoce a m\xED."
+  arrivalLines:
+  - "Piedra mojada y humo... Esta roca la conozco. Y creo que ella me conoce a m\xED."
+  - "Frente a estas puertas acusaron de brujer\xEDa a cientos de personas. Ninguna era bruja."
+  - "Entonces, \xBFpor qu\xE9 ahora son las brujas las que me esperan a m\xED?"
   history: "Se alza sobre Castle Rock, en el coraz\xF3n de Edimburgo. Fue fortaleza y sede de reyes, y es uno de los castillos m\xE1s asediados de Gran Breta\xF1a. Pero lo que no consigo quitarme de la cabeza es otra cosa: durante los siglos XVI y XVII Escocia persigui\xF3 la brujer\xEDa, y cientos de personas, sobre todo mujeres, fueron acusadas, encarceladas y ejecutadas en la explanada de Castlehill, justo frente a estas puertas. Ninguna muralla resisti\xF3 tanto como ese miedo."
   legend: "Me contaron que un gaitero baj\xF3 a los t\xFAneles bajo el castillo para ver ad\xF3nde llevaban, tocando para que lo siguieran desde arriba, y que su m\xFAsica se apag\xF3 a mitad de la Royal Mile. Dicen que todav\xEDa se oye bajo la calle. Tambi\xE9n hablan de un tambor sin cabeza visto en 1650, poco antes del ataque de Cromwell, que se toma como presagio de peligro, y de perros fantasmales cerca del cementerio de mascotas de los soldados. Nada de eso est\xE1 comprobado. Lo s\xE9. Pero entonces, \xBFqu\xE9 son esas brujas que me esperan en cada piso?"
   enemyNames:
