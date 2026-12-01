@@ -218,6 +218,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4632378290203654348}
+  - component: {fileID: 5393515323694855027}
   m_Layer: 0
   m_Name: Modelo
   m_TagString: Untagged
@@ -241,6 +242,20 @@ Transform:
   - {fileID: 7865215088947717469}
   m_Father: {fileID: 3425432763594754182}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5393515323694855027
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8125144179975203600}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2b021abc3eeaf2047943ea7c65a5bfbe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FacingStabilizer
+  animator: {fileID: 4307402390924476199}
+  followSpeed: 5
 --- !u!1 &9208427334215267641
 GameObject:
   m_ObjectHideFlags: 0
@@ -452,6 +467,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: d6008806f10a3204eb21358835bcec25, type: 3}
+--- !u!95 &4307402390924476199 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: d6008806f10a3204eb21358835bcec25, type: 3}
+  m_PrefabInstance: {fileID: 7686626479982510774}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &7865215088947717469 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: d6008806f10a3204eb21358835bcec25, type: 3}

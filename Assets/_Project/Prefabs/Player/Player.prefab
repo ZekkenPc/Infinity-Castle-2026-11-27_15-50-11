@@ -348,7 +348,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerLife
   respawnPoint: {fileID: 0}
-  respawnDelay: 1.5
+  respawnDelay: 4.5
   respawnSceneName: 
   countsAsAttempt: 1
   knockback: {x: 6, y: 5}
@@ -368,6 +368,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerCombat
   weapon: {fileID: 0}
+  defaultWeapon: {fileID: 11400000, guid: f061b2606ad5fc44f9db0ce6558192a0, type: 2}
   enemyLayers:
     serializedVersion: 2
     m_Bits: 256
@@ -445,6 +446,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerAnimator
   animator: {fileID: 0}
   upperBodyLayer: 1
+  jumpHoldPoint: 0.5
+  jumpRiseSeconds: 0.6
 --- !u!1 &7283925012047963640
 GameObject:
   m_ObjectHideFlags: 0
@@ -454,6 +457,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 898445081763450358}
+  - component: {fileID: 2534316859459595534}
   m_Layer: 0
   m_Name: Modelo
   m_TagString: Untagged
@@ -477,6 +481,20 @@ Transform:
   - {fileID: 1503110669914838508}
   m_Father: {fileID: 1225382064003493382}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2534316859459595534
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7283925012047963640}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2b021abc3eeaf2047943ea7c65a5bfbe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FacingStabilizer
+  animator: {fileID: 4772746760644874134}
+  followSpeed: 5
 --- !u!1001 &1393483987529429511
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -565,5 +583,10 @@ PrefabInstance:
 --- !u!4 &1503110669914838508 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: bd7dffcc429e5a843a1e0ea0d36f8fe8, type: 3}
+  m_PrefabInstance: {fileID: 1393483987529429511}
+  m_PrefabAsset: {fileID: 0}
+--- !u!95 &4772746760644874134 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: bd7dffcc429e5a843a1e0ea0d36f8fe8, type: 3}
   m_PrefabInstance: {fileID: 1393483987529429511}
   m_PrefabAsset: {fileID: 0}
