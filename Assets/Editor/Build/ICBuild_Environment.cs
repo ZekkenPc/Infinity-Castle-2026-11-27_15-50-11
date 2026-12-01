@@ -277,9 +277,11 @@ public static partial class ICBuild
     // ============================================================ TAJO DEL JUGADOR
 
     private const string SlashSpritePath = Root + "/Art/VFX/Tajo.png";
+    /// <summary>Tajo de enemigos y Vampiro: gris, un poco más apagado que el blanco del jugador.</summary>
+    private static readonly Color EnemySlashColor = new Color(0.62f, 0.62f, 0.68f, 0.95f);
 
     /// <summary>Tajo en media luna (sprite de 512 px = 1 unidad; SlashEffect lo escala a la caja de golpe).</summary>
-    private static SlashEffect BuildSlash(Transform player)
+    private static SlashEffect BuildSlash(Transform owner, Color? tint = null)
     {
         TextureImporter importer = AssetImporter.GetAtPath(SlashSpritePath) as TextureImporter;
         if (importer == null) return null;
@@ -298,13 +300,15 @@ public static partial class ICBuild
         if (sprite == null) return null;
 
         GameObject go = new GameObject("Tajo");
-        go.transform.SetParent(player, false);
+        go.transform.SetParent(owner, false);
         SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
         sr.sprite = sprite;
         sr.sortingOrder = 50;
         sr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         sr.enabled = false;
-        return go.AddComponent<SlashEffect>();
+        SlashEffect fx = go.AddComponent<SlashEffect>();
+        if (tint.HasValue) Set(fx, "tint", tint.Value);
+        return fx;
     }
 
     // ============================================================ VALQUIRIA (NPC del lobby)

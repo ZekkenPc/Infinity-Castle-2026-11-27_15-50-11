@@ -18,7 +18,7 @@ public static partial class ICBuild
 
     // ------------------------------------------------------------ prefabs
     private static Projectile projFire, projBlood;
-    private static Pickup pkCoin, pkXp, pkWeapon;
+    private static Pickup pkCoin, pkXp, pkWeapon, pkPotion;
     private static GameObject playerPrefab;
     private static readonly Dictionary<string, GameObject> enemyPrefabs = new Dictionary<string, GameObject>();
 
@@ -161,6 +161,24 @@ public static partial class ICBuild
     }
 
     // ============================================================ DROPS
+    /// <summary>Agrega cuello de vidrio y corcho al frasco de la poción (dentro de su Visual, que gira).</summary>
+    private static void AddPotionNeck(Pickup potion)
+    {
+        if (potion == null) return;
+        string path = AssetDatabase.GetAssetPath(potion.gameObject);
+        GameObject root = PrefabUtility.LoadPrefabContents(path);
+        Transform vis = root.transform.Find("Visual");
+        if (vis != null)
+        {
+            Prim(PrimitiveType.Cylinder, "Cuello", vis, new Vector3(0f, 0.62f, 0f), new Vector3(0.38f, 0.28f, 0.38f),
+                 Mat("PocionVidrio", new Color(0.85f, 0.9f, 0.95f)));
+            Prim(PrimitiveType.Cylinder, "Corcho", vis, new Vector3(0f, 0.95f, 0f), new Vector3(0.3f, 0.12f, 0.3f),
+                 Mat("PocionCorcho", new Color(0.55f, 0.36f, 0.18f)));
+        }
+        PrefabUtility.SaveAsPrefabAsset(root, path);
+        PrefabUtility.UnloadPrefabContents(root);
+    }
+
     private static Pickup MakePickup(string file, PickupType type, int amount, PrimitiveType shape,
                                      Vector3 scale, Vector3 euler, Color color)
     {
@@ -199,6 +217,10 @@ public static partial class ICBuild
                           new Vector3(0.35f, 0.35f, 0.35f), Vector3.zero, new Color(0.3f, 0.6f, 1f));
         pkWeapon = MakePickup("Pickup_Arma", PickupType.Weapon, 1, PrimitiveType.Cube,
                               new Vector3(0.15f, 0.8f, 0.15f), new Vector3(0f, 0f, 35f), new Color(0.85f, 0.85f, 0.95f));
+        // Poción: frasco rojo (esfera) con cuello y corcho
+        pkPotion = MakePickup("Pickup_Pocion", PickupType.Potion, 1, PrimitiveType.Sphere,
+                              new Vector3(0.45f, 0.45f, 0.45f), Vector3.zero, new Color(0.9f, 0.12f, 0.22f));
+        AddPotionNeck(pkPotion);
     }
 
     // ============================================================ JUGADOR
@@ -378,9 +400,15 @@ public static partial class ICBuild
                      Mat("EnemigoHocico", new Color(1f, 0.95f, 0.7f)));
             }
 
-            GameObject attackVisual = Prim(PrimitiveType.Cube, "AttackVisual", root.transform, Vector3.zero, Vector3.one,
-                                           Mat("AtaqueEnemigo", new Color(1f, 0.45f, 0.1f)));
-            attackVisual.SetActive(false);
+            // Mismo tajo que el jugador, pero gris; sin sprite, el cubo naranja de antes
+            SlashEffect slash = BuildSlash(root.transform, EnemySlashColor);
+            GameObject attackVisual = null;
+            if (slash == null)
+            {
+                attackVisual = Prim(PrimitiveType.Cube, "AttackVisual", root.transform, Vector3.zero, Vector3.one,
+                                    Mat("AtaqueEnemigo", new Color(1f, 0.45f, 0.1f)));
+                attackVisual.SetActive(false);
+            }
 
             root.AddComponent<Health>();
 
@@ -390,6 +418,7 @@ public static partial class ICBuild
             Set(ec, "data", enemyDatas[d.file]);
             Set(ec, "visual", visual.transform);
             Set(ec, "attackVisual", attackVisual);
+            Set(ec, "slashEffect", slash);
             Set(ec, "groundLayer", MaskGround);
             Set(ec, "playerLayer", MaskPlayer);
 
@@ -406,6 +435,7 @@ public static partial class ICBuild
             Set(drops, "coinPrefab", pkCoin);
             Set(drops, "xpPrefab", pkXp);
             Set(drops, "weaponPrefab", pkWeapon);
+            Set(drops, "potionPrefab", pkPotion);
 
             GameObject saved = PrefabUtility.SaveAsPrefabAsset(root, PrefabDir + "/Enemies/" + d.file + ".prefab");
             Object.DestroyImmediate(root);

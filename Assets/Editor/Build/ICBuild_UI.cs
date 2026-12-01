@@ -182,6 +182,36 @@ public static partial class ICBuild
         return dialog;
     }
 
+    // ============================================================ NARRACIÓN (al entrar a un castillo)
+    /// <summary>Caja pequeña abajo al centro: nombre del protagonista y una frase. No bloquea el juego.</summary>
+    private static NarrationBox BuildNarration(Transform canvasRoot)
+    {
+        RectTransform holder = Rt("Narracion", canvasRoot);
+        Stretch(holder);
+        NarrationBox box = holder.gameObject.AddComponent<NarrationBox>();
+
+        Image panel = Img("Panel", holder, new Color(0.03f, 0.03f, 0.07f, 0.82f));
+        Pos(panel.rectTransform, BC, new Vector2(0f, 36f), new Vector2(1000f, 118f));
+        CanvasGroup group = panel.gameObject.AddComponent<CanvasGroup>();
+        group.alpha = 0f;
+        group.blocksRaycasts = false;
+
+        TextMeshProUGUI speaker = Txt("Quien", panel.transform, "", 26f, TextAlignmentOptions.Left, Gold);
+        Pos(speaker.rectTransform, TL, new Vector2(22f, -10f), new Vector2(600f, 34f));
+
+        TextMeshProUGUI line = Txt("Texto", panel.transform, "", 25f, TextAlignmentOptions.TopLeft);
+        Pos(line.rectTransform, TL, new Vector2(22f, -44f), new Vector2(956f, 66f));
+        line.enableAutoSizing = true;
+        line.fontSizeMin = 18f;
+        line.fontSizeMax = 25f;
+
+        Set(box, "panel", panel.gameObject);
+        Set(box, "speakerText", speaker);
+        Set(box, "lineText", line);
+        Set(box, "group", group);
+        return box;
+    }
+
     // ============================================================ TIENDA
     private static ShopUI BuildShop(Transform canvasRoot, GameObject player)
     {

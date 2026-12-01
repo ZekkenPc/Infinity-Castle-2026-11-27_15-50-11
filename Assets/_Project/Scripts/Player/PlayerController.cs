@@ -39,6 +39,10 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private Vector2 wallJumpForce = new Vector2(9f, 13f);
     [SerializeField] private float wallJumpLockTime = 0.18f;
 
+    [Header("Rampas")]
+    [Tooltip("Pendiente máxima (grados) sobre la que el jugador se queda quieto sin resbalar")]
+    [SerializeField] private float maxSlopeAngle = 55f;
+
     [Header("Detección de suelo")]
     [SerializeField] private Transform groundCheck;
     [SerializeField] private Vector2 groundCheckSize = new Vector2(0.6f, 0.1f);
@@ -82,6 +86,7 @@ public class PlayerController : MonoBehaviour
     private float jumpBufferTimer;
     private bool jumpPressedThisFrame;
     private float knockbackTimer;
+    private float slopeIgnoreTimer; // tras saltar o recibir un golpe, la rampa no "pega" al jugador
     private float wallJumpLockTimer;
     private Vector3 visualBasePos;
 
@@ -221,6 +226,7 @@ public class PlayerController : MonoBehaviour
 
     private void DoJump(float force)
     {
+        slopeIgnoreTimer = 0.2f;
         rb.linearVelocity = new Vector2(rb.linearVelocity.x, force);
         jumpBufferTimer = 0f;
         coyoteTimer = 0f;
@@ -228,6 +234,7 @@ public class PlayerController : MonoBehaviour
 
     private void DoWallJump()
     {
+        slopeIgnoreTimer = 0.2f;
         // Sale rebotando en dirección contraria a la pared
         float dir = -wallDir;
         rb.linearVelocity = new Vector2(dir * wallJumpForce.x, wallJumpForce.y);
@@ -323,10 +330,37 @@ public class PlayerController : MonoBehaviour
         float rate = Mathf.Abs(targetSpeed) > 0.01f ? acceleration : deceleration;
         float newX = Mathf.MoveTowards(rb.linearVelocity.x, targetSpeed, rate * Time.fixedDeltaTime);
 
+        // En una rampa: sin gravedad y moviéndose a lo largo de la pendiente (no resbala ni sale volando)
+        if (TryGetSlope(out Vector2 slopeNormal))
+        {
+            rb.gravityScale = 0f;
+            Vector2 along = new Vector2(slopeNormal.y, -slopeNormal.x); // tangente hacia +X
+            rb.linearVelocity = along * newX;
+            return;
+        }
+
         float newY = rb.linearVelocity.y;
         if (IsWallSliding && newY < -wallSlideSpeed) newY = -wallSlideSpeed;
 
         rb.linearVelocity = new Vector2(newX, newY);
+    }
+
+    /// <summary>True si está parado sobre una pendiente (no plana) que puede subir.</summary>
+    private bool TryGetSlope(out Vector2 normal)
+    {
+        normal = Vector2.up;
+        slopeIgnoreTimer -= Time.fixedDeltaTime;
+        if (!IsGrounded || slopeIgnoreTimer > 0f || rb.linearVelocity.y > 2f) return false;
+
+        Bounds b = col.bounds;
+        RaycastHit2D hit = Physics2D.Raycast(new Vector2(b.center.x, b.min.y + 0.1f), Vector2.down, 0.6f, groundLayer);
+        if (!hit) return false;
+
+        float angle = Vector2.Angle(hit.normal, Vector2.up);
+        if (angle < 3f || angle > maxSlopeAngle) return false;
+
+        normal = hit.normal;
+        return true;
     }
 
     // ======================== API pública ========================
@@ -334,6 +368,7 @@ public class PlayerController : MonoBehaviour
     /// <summary>Empuja al jugador al recibir un golpe y bloquea el movimiento un instante.</summary>
     public void ApplyKnockback(Vector2 velocity, float duration)
     {
+        slopeIgnoreTimer = duration + 0.1f;
         if (IsDashing) EndDash();
         knockbackTimer = duration;
         rb.linearVelocity = velocity;

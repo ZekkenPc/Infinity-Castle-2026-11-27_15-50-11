@@ -22,10 +22,10 @@ public class CharacterModelImporter : AssetPostprocessor
     public const string ModelsRoot = "Assets/_Project/Models/";
     public const string StaticFolder = "Static";
     /// <summary>Cambia este valor al modificar la configuración: el constructor reimporta el FBX si no coincide.</summary>
-    public const string ImporterVersion = "CharacterModelImporter v3";
+    public const string ImporterVersion = "CharacterModelImporter v4";
 
     // Al subir este número Unity reimporta los FBX con la nueva configuración
-    public override uint GetVersion() => 3;
+    public override uint GetVersion() => 4;
 
     /// <summary>Tramo de una toma: <c>key</c> es una palabra del nombre de la toma en Tripo.</summary>
     private struct ClipSpec
@@ -44,7 +44,8 @@ public class CharacterModelImporter : AssetPostprocessor
     {
         ["Player"] = new[]
         {
-            new ClipSpec("run", "Run"), new ClipSpec("walk", "Walk"), new ClipSpec("jump", "Jump"),
+            // Salto: solo la primera mitad (despegue y subida); el resto se veía raro
+            new ClipSpec("run", "Run"), new ClipSpec("walk", "Walk"), new ClipSpec("jump", "Jump", 0f, 1.1f),
             new ClipSpec("fall", "Death"), new ClipSpec("hit", "Hit"),
             new ClipSpec("sword", "Attack", 0.5f, 2.1f), new ClipSpec("sword", "Idle", 2.4f, 4.9f),
         },
@@ -162,9 +163,11 @@ public class CharacterModelImporter : AssetPostprocessor
             lastFrame = src.lastFrame,
             loopTime = loop,
             loopPose = loop,
-            // Altura "basada en los pies": los pies quedan en el origen del modelo (el suelo)
+            // Altura "basada en los pies": los pies quedan en el origen del modelo (el suelo).
+            // Giro "Body Orientation" (no "Original"): las caderas de Tripo vienen giradas ~90°
+            // y con "Original" el personaje miraba hacia la pared del fondo.
             lockRootRotation = true,
-            keepOriginalOrientation = true,
+            keepOriginalOrientation = false,
             lockRootHeightY = true,
             keepOriginalPositionY = false,
             heightFromFeet = true,

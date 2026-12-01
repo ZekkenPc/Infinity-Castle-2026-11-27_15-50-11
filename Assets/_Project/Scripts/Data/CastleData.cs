@@ -14,6 +14,9 @@ public class CastleData : ScriptableObject
     [Tooltip("Lo que dice el explorador al recordar el castillo")]
     [TextArea(2, 4)] public string explorerQuote;
 
+    [Tooltip("Frases cortas que dice el protagonista al entrar por primera vez (abajo, sin pausar)")]
+    [TextArea(1, 3)] public string[] arrivalLines;
+
     [TextArea(4, 10)] public string history;
     [TextArea(4, 10)] public string legend;
 

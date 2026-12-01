@@ -21,7 +21,9 @@ public class EnemyController : MonoBehaviour
 
     [Header("Referencias")]
     [SerializeField] private Transform visual;
-    [Tooltip("Cubo sin collider que muestra el golpe (desactivado al inicio)")]
+    [Tooltip("Tajo visual (gris). Si está asignado, reemplaza al cubo de ataque.")]
+    [SerializeField] private SlashEffect slashEffect;
+    [Tooltip("Cubo sin collider que muestra el golpe (solo si no hay tajo)")]
     [SerializeField] private GameObject attackVisual;
 
     [Header("Capas")]
@@ -212,7 +214,11 @@ public class EnemyController : MonoBehaviour
             if (h != null) h.TakeDamage(data.damage, transform.position);
         }
 
-        if (attackVisual != null)
+        if (slashEffect != null)
+        {
+            slashEffect.Play(center, size, facingRight);
+        }
+        else if (attackVisual != null)
         {
             attackVisual.transform.position = new Vector3(center.x, center.y, transform.position.z);
             attackVisual.transform.localScale = new Vector3(size.x, size.y, 0.2f);

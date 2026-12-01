@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-/// Suelta monedas, XP y (a veces) un arma cuando el enemigo muere.
+/// Suelta monedas, XP, (a veces) un arma y, si está marcado, una poción cuando el enemigo muere.
 /// Se agrega al prefab Enemy_Base y las variantes lo heredan.
 /// </summary>
 [RequireComponent(typeof(Health))]
@@ -12,6 +12,9 @@ public class EnemyDrops : MonoBehaviour
     [SerializeField] private Pickup xpPrefab;
     [SerializeField] private Pickup weaponPrefab;
     [SerializeField] private Pickup arrowPrefab;
+    [SerializeField] private Pickup potionPrefab;
+    [Tooltip("Este enemigo siempre suelta una poción (se marcan 2 por piso)")]
+    [SerializeField] private bool dropsPotion;
 
     private Health health;
 
@@ -36,6 +39,9 @@ public class EnemyDrops : MonoBehaviour
             WeaponData chosen = table.possibleWeapons[Random.Range(0, table.possibleWeapons.Length)];
             Spawn(weaponPrefab).SetWeapon(chosen);
         }
+
+        if (dropsPotion && potionPrefab != null)
+            Spawn(potionPrefab).SetAmount(1);
 
         // Las flechas solo caen si el jugador lleva un arco
         WeaponData equipped = GameManager.Instance.EquippedWeapon;

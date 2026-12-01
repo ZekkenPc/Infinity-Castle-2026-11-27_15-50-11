@@ -24,6 +24,9 @@ public class FloorManager : MonoBehaviour
     [Header("Recuerdo del castillo")]
     [SerializeField] private CastleMemoryPanel memoryPanel;
     [SerializeField] private PlayerController player;
+    [Tooltip("Narración breve abajo al entrar (si existe, reemplaza al panel grande; el panel sigue en pausa)")]
+    [SerializeField] private NarrationBox narration;
+    [SerializeField] private string protagonistName = "Explorador";
 
     [Header("Puerta y recompensa")]
     [SerializeField] private ExitDoor exitDoor;
@@ -57,12 +60,23 @@ public class FloorManager : MonoBehaviour
             exitDoor.Lock();
         }
 
-        // Primera vez en este castillo: pantalla educativa
-        if (castle != null && memoryPanel != null && !gm.HasSeenCastle(castle.castleName))
+        // Primera vez en este castillo: el protagonista lo recuerda en voz alta
+        // (el recuerdo completo, con historia y leyenda, está en el menú de pausa)
+        if (castle != null && !gm.HasSeenCastle(castle.castleName))
         {
-            gm.MarkCastleSeen(castle.castleName);
-            memoryPanel.Show(castle, player);
-            gm.Save();
+            bool hasLines = castle.arrivalLines != null && castle.arrivalLines.Length > 0;
+            if (narration != null && hasLines)
+            {
+                gm.MarkCastleSeen(castle.castleName);
+                narration.Play(protagonistName, castle.arrivalLines);
+                gm.Save();
+            }
+            else if (memoryPanel != null)
+            {
+                gm.MarkCastleSeen(castle.castleName);
+                memoryPanel.Show(castle, player);
+                gm.Save();
+            }
         }
     }
 

@@ -20,6 +20,8 @@ public class VampireController : MonoBehaviour
 
     [Header("Referencias")]
     [SerializeField] private Transform visual;
+    [Tooltip("Tajo visual (gris). Si está asignado, reemplaza al cubo del zarpazo.")]
+    [SerializeField] private SlashEffect slashEffect;
     [SerializeField] private GameObject attackVisual;
     [SerializeField] private Projectile projectilePrefab;
 
@@ -290,7 +292,11 @@ public class VampireController : MonoBehaviour
             if (h != null) h.TakeDamage(data.meleeDamage, transform.position);
         }
 
-        if (attackVisual != null)
+        if (slashEffect != null)
+        {
+            slashEffect.Play(center, size, facingRight);
+        }
+        else if (attackVisual != null)
         {
             attackVisual.transform.position = new Vector3(center.x, center.y, transform.position.z);
             attackVisual.transform.localScale = new Vector3(size.x, size.y, 0.2f);

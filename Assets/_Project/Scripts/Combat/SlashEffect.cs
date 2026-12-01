@@ -15,6 +15,8 @@ public class SlashEffect : MonoBehaviour
     [SerializeField] private Vector2 sizeMultiplier = new Vector2(1.35f, 1.6f);
     [Tooltip("Giro del barrido: de arriba (inicio) a abajo (final), en grados")]
     [SerializeField] private Vector2 sweepAngles = new Vector2(18f, -8f);
+    [Tooltip("Color del tajo (blanco el jugador, gris los enemigos)")]
+    [SerializeField] private Color tint = Color.white;
     [Tooltip("Qué tanto se acerca a la cámara para dibujarse delante de los modelos")]
     [SerializeField] private float towardCamera = 0.8f;
 
@@ -56,8 +58,8 @@ public class SlashEffect : MonoBehaviour
             transform.localScale = new Vector3(full.x * Mathf.Lerp(0.55f, 1.08f, open), full.y * Mathf.Lerp(0.85f, 1.05f, open), 1f);
             transform.localRotation = Quaternion.Euler(0f, 0f, sign * Mathf.Lerp(sweepAngles.x, sweepAngles.y, open));
 
-            Color c = sr.color;
-            c.a = k < 0.35f ? 1f : 1f - (k - 0.35f) / 0.65f;
+            Color c = tint;
+            c.a = tint.a * (k < 0.35f ? 1f : 1f - (k - 0.35f) / 0.65f);
             sr.color = c;
 
             t += Time.deltaTime;

@@ -1,4 +1,5 @@
 #if UNITY_EDITOR
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -18,6 +19,10 @@ public static partial class ICBuild
 
     private static Material kStone, kAccent, kPillar;
     private static int foeCount;
+    private static readonly List<GameObject> floorFoes = new List<GameObject>();
+
+    /// <summary>Cuántos enemigos por piso sueltan una poción segura.</summary>
+    private const int PotionCarriersPerFloor = 2;
 
     // ------------------------------------------------------------ piezas
     /// <summary>Piso/plataforma delgada. y = altura de la superficie.</summary>
@@ -57,6 +62,27 @@ public static partial class ICBuild
         foeCount++;
         GameObject e = Inst(enemyPrefabs[prefabName], new Vector3(x, ySurface + half + 0.05f, 0f));
         e.name = prefabName + "_" + foeCount;
+        floorFoes.Add(e);
+    }
+
+    /// <summary>
+    /// Marca enemigos repartidos por la torre (a 1/3 y a 3/4 del recorrido) para que suelten una poción.
+    /// Los enemigos se colocan de abajo hacia arriba, así que el índice sigue el avance del jugador.
+    /// </summary>
+    private static void MarkPotionCarriers()
+    {
+        if (floorFoes.Count == 0) return;
+        var picks = new HashSet<int>();
+        float[] spots = { 0.33f, 0.75f };
+        for (int i = 0; i < PotionCarriersPerFloor && i < spots.Length; i++)
+            picks.Add(Mathf.Clamp(Mathf.RoundToInt(spots[i] * (floorFoes.Count - 1)), 0, floorFoes.Count - 1));
+
+        foreach (int i in picks)
+        {
+            EnemyDrops drops = floorFoes[i].GetComponent<EnemyDrops>();
+            if (drops != null) Set(drops, "dropsPotion", true);
+            floorFoes[i].name += "_Pocion";
+        }
     }
 
     // ============================================================ PISO1
@@ -163,52 +189,69 @@ public static partial class ICBuild
     }
 
     // ============================================================ PISO3
+    // Mezcla de los dos primeros pisos (Castillo de Bran, 34 m de ancho):
+    //  - Suelo: el suelo elevado de Bran a la derecha, con rampa.
+    //  - Parte baja (3.9 a 15.9): estilo piso 2, columna central que alterna con plataformas laterales.
+    //  - Enlace (18.3 a 20.7): rampa que cruza hacia la derecha.
+    //  - Parte alta (23.1 a 39.9): zigzag del piso 1, con un tramo central del piso 2 antes de la puerta.
+    // Reglas (las mismas de los otros pisos): cada nivel sube 2.4 m, los bordes quedan a 2.5 m
+    // (el salto llega a 3.3) y una plataforma justo encima de otra está al menos 4.8 m más arriba.
     private static void Layout_Piso3()
     {
-        Plat("T1", -17f, -1f, 3.9f);
-        Plat("T2", 1.5f, 17f, 6.3f);
-        Plat("T3", -17f, -1f, 8.7f);
-        Plat("T4", 1.5f, 17f, 11.1f);
-        Plat("T5", -17f, -1f, 13.5f);
-        Plat("T6", 1.5f, 17f, 15.9f);
-        Plat("T7", -17f, -3.3f, 18.3f);
-        Plat("T8", -0.8f, 17f, 20.7f);
-        Plat("T9", -17f, -1f, 23.1f);
-        Plat("T10", 1.5f, 17f, 25.5f);
-        Plat("T11", -17f, -1f, 27.9f);
-        Plat("T12", 1.5f, 17f, 30.3f);
-        Plat("T13", -17f, -3.3f, 32.7f);
-        Plat("T14", -0.8f, 17f, 35.1f);
-        Plat("T15", -17f, -1f, 37.5f);
-        Plat("T16", 1.5f, 17f, 39.9f);
-        Pillar("Suelo2", 1.5f, 17f, 0f, 1.5f);
-        Pillar("ColIzq1", -17f, -14.8f, 0f, 8.2f);
+        // Suelo elevado y rampa
+        Pillar("Suelo2", 6.5f, 17f, 0f, 1.5f);
+        Ramp("RampaSuelo", 2f, 0f, 6.5f, 1.5f);
+
+        // Parte baja: estilo piso 2 (centro / lado / centro / otro lado)
+        Plat("T1", -4f, 4f, 3.9f);        // desde el suelo elevado (borde 6.5)
+        Plat("T2", -17f, -6.5f, 6.3f);
+        Plat("T3", -4f, 4f, 8.7f);
+        Plat("T4", 6.5f, 17f, 11.1f);
+        Plat("T5", -4f, 4f, 13.5f);
+        Plat("T6", -17f, -6.5f, 15.9f);
+
+        // Enlace: plataforma central corta y rampa hacia la derecha
+        Plat("T7", -4f, 1f, 18.3f);
+        Ramp("RampaCruce", 1f, 18.3f, 5f, 20.7f);
+        Plat("T8", 5f, 17f, 20.7f);
+
+        // Parte alta: zigzag del piso 1...
+        Plat("T9", -17f, 2.5f, 23.1f);
+        Plat("T10", 5f, 17f, 25.5f);
+        Plat("T11", -17f, 2.5f, 27.9f);
+        Plat("T12", 5f, 17f, 30.3f);
+        // ...con un tramo central del piso 2 antes de la puerta
+        Plat("T13", -3f, 2.5f, 32.7f);
+        Plat("T14", -17f, -5.5f, 35.1f);
+        Plat("T15", -3f, 2.5f, 37.5f);
+        Plat("T16", 5f, 17f, 39.9f);      // puerta
+
+        // Columnas laterales: tramos que no se encimen (arrancan sobre una plataforma de su lado
+        // y terminan justo debajo de la siguiente)
+        Pillar("ColIzq1", -17f, -14.8f, 0f, 5.8f);
         Pillar("ColDer1", 14.8f, 17f, 1.5f, 10.6f);
-        Pillar("ColIzq2", -17f, -14.8f, 0f, 17.8f);
-        Pillar("ColDer2", 14.8f, 17f, 1.5f, 20.2f);
-        Pillar("ColIzq3", -17f, -14.8f, 0f, 27.4f);
-        Pillar("ColDer3", 14.8f, 17f, 1.5f, 29.8f);
-        Pillar("ColIzq4", -17f, -14.8f, 0f, 37f);
-        Pillar("ColDer4", 14.8f, 17f, 1.5f, 39.4f);
-        Ramp("RampaSuelo", -3f, 0f, 1.5f, 1.5f);
-        Ramp("RampaCruce1", -3.3f, 18.3f, 1.5f, 15.9f);
-        Ramp("RampaCruce2", -3.3f, 32.7f, 1.5f, 30.3f);
-        Foe("Strigoi", -7.5f, 0f);
-        Foe("Strigoi", 4.5f, 1.5f);
-        Foe("Strigoi", 7.5f, 1.5f);
-        Foe("Strigoi", 10.5f, 1.5f);
-        Foe("Strigoi", 13f, 1.5f);
-        Foe("Strigoi", -10f, 3.9f);
-        Foe("Strigoi", 10f, 6.3f);
-        Foe("Strigoi", -9f, 8.7f);
-        Foe("Strigoi", 10f, 11.1f);
-        Foe("Strigoi", -9f, 13.5f);
-        Foe("Strigoi", 11f, 15.9f);
-        Foe("Strigoi", -10f, 18.3f);
-        Foe("Strigoi", 10f, 20.7f);
-        Foe("Strigoi", -9f, 23.1f);
-        Foe("Strigoi", 10f, 25.5f);
+        Pillar("ColIzq2", -17f, -14.8f, 6.3f, 15.4f);
+        Pillar("ColDer2", 14.8f, 17f, 11.1f, 20.2f);
+        Pillar("ColIzq3", -17f, -14.8f, 27.9f, 34.6f);
+        Pillar("ColDer3", 14.8f, 17f, 30.3f, 39.4f);
+
+        // 16 Strigoi, de abajo hacia arriba (ninguno sobre rampas)
+        Foe("Strigoi", -8f, 0f);
+        Foe("Strigoi", -12f, 0f);
+        Foe("Strigoi", 10f, 1.5f);
+        Foe("Strigoi", 13.5f, 1.5f);
+        Foe("Strigoi", 0f, 3.9f);
+        Foe("Strigoi", -11f, 6.3f);
+        Foe("Strigoi", 0f, 8.7f);
+        Foe("Strigoi", 11f, 11.1f);
+        Foe("Strigoi", -1f, 13.5f);
+        Foe("Strigoi", -11f, 15.9f);
+        Foe("Strigoi", 11f, 20.7f);
+        Foe("Strigoi", -8f, 23.1f);
+        Foe("Strigoi", 11f, 25.5f);
         Foe("Strigoi", -9f, 27.9f);
+        Foe("Strigoi", 10f, 30.3f);
+        Foe("Strigoi", -11f, 35.1f);
     }
 
     private static FloorSpec Spec_Piso3()
@@ -232,6 +275,7 @@ public static partial class ICBuild
         kPillar = Mat("Piso" + floor + "_Pilar", Color.Lerp(stoneColor, new Color(0.45f, 0.6f, 0.85f), 0.55f));
         Material back = Mat("Piso" + floor + "_Fondo", new Color(background.r * 0.55f, background.g * 0.55f, background.b * 0.55f));
         foeCount = 0;
+        floorFoes.Clear();
 
         float width = spec.xMax - spec.xMin;
         float mid = (spec.xMin + spec.xMax) / 2f;
@@ -249,6 +293,7 @@ public static partial class ICBuild
 
         spec.build();
         stoneMode = false;
+        MarkPotionCarriers();
 
         ExitDoor door = MakeDoor(new Vector3(spec.doorX, spec.doorY + 1.25f, 0f), nextScene);
 
@@ -258,6 +303,7 @@ public static partial class ICBuild
         PauseMenu pause;
         Canvas hud = BuildHud(player, true, out pause);
         CastleMemoryPanel memory = BuildCastlePanel(hud.transform);
+        NarrationBox narration = BuildNarration(hud.transform);
         Set(pause, "castlePanel", memory);
 
         GameObject fmGo = new GameObject("FloorManager");
@@ -266,6 +312,7 @@ public static partial class ICBuild
         Set(fm, "castle", AssetDatabase.LoadAssetAtPath<CastleData>(DataDir + "/Castles/" + castleFile + ".asset"));
         Set(fm, "castleName", castleFallback);
         Set(fm, "memoryPanel", memory);
+        Set(fm, "narration", narration);
         Set(fm, "player", player.GetComponent<PlayerController>());
         Set(fm, "exitDoor", door);
         Set(fm, "clearBonusScore", 200);

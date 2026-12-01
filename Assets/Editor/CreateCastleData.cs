@@ -42,9 +42,34 @@ public static class CreateCastleData
             new[] { "Strigoi", "Iele", "El Vampiro (jefe)" },
             "National Geographic; Britannica (Bran Castle); Wikipedia (Bran Castle). Consultadas en noviembre de 2026.");
 
+        // Lo que dice el protagonista al entrar por primera vez (abajo, sin pausar el juego)
+        SetArrival("Castle_Neuschwanstein",
+            "Torres blancas, como de cuento... Las he visto antes. Desde abajo, con frío en las manos.",
+            "Un rey mandó levantarlas para vivir dentro de una ópera. Nunca llegó a verlas terminadas.",
+            "Y aun así, aquí hay enanos guardando un oro que no es suyo. ¿Qué tesoro protegen de mí?");
+
+        SetArrival("Castle_Edimburgo",
+            "Piedra mojada y humo... Esta roca la conozco. Y creo que ella me conoce a mí.",
+            "Frente a estas puertas acusaron de brujería a cientos de personas. Ninguna era bruja.",
+            "Entonces, ¿por qué ahora son las brujas las que me esperan a mí?");
+
+        SetArrival("Castle_Bran",
+            "Le llaman el castillo de Drácula. Mentira: Drácula nunca vivió aquí.",
+            "Pero los strigoi sí son de esta tierra. Almas que no encuentran descanso... como yo.",
+            "Arriba me espera alguien. Recuerdo su voz. Lo que todavía no recuerdo es la mía.");
+
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
         Debug.Log("Infinity Castle: datos de castillos creados en " + Folder);
+    }
+
+    /// <summary>Frases de llegada del protagonista (CastleData.arrivalLines).</summary>
+    private static void SetArrival(string fileName, params string[] lines)
+    {
+        CastleData data = AssetDatabase.LoadAssetAtPath<CastleData>($"{Folder}/{fileName}.asset");
+        if (data == null) return;
+        data.arrivalLines = lines;
+        EditorUtility.SetDirty(data);
     }
 
     private static void Make(string fileName, string castleName, string country, string quote,

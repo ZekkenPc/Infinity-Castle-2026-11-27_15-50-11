@@ -502,15 +502,22 @@ public static partial class ICBuild
                  Mat("VampiroColmillo", new Color(1f, 1f, 0.9f)));
         }
 
-        GameObject attackVisual = Prim(PrimitiveType.Cube, "AttackVisual", v.transform, Vector3.zero, Vector3.one,
-                                       Mat("AtaqueEnemigo", new Color(1f, 0.45f, 0.1f)));
-        attackVisual.SetActive(false);
+        // Zarpazo con el mismo tajo que el jugador, en gris
+        SlashEffect vampSlash = BuildSlash(v.transform, EnemySlashColor);
+        GameObject attackVisual = null;
+        if (vampSlash == null)
+        {
+            attackVisual = Prim(PrimitiveType.Cube, "AttackVisual", v.transform, Vector3.zero, Vector3.one,
+                                Mat("AtaqueEnemigo", new Color(1f, 0.45f, 0.1f)));
+            attackVisual.SetActive(false);
+        }
 
         v.AddComponent<Health>();
         VampireController vc = v.AddComponent<VampireController>();
         Set(vc, "data", vampireData);
         Set(vc, "visual", visual.transform);
         Set(vc, "attackVisual", attackVisual);
+        Set(vc, "slashEffect", vampSlash);
         Set(vc, "projectilePrefab", projBlood);
         Set(vc, "playerLayer", MaskPlayer);
         Set(vc, "groundLayer", MaskGround);
