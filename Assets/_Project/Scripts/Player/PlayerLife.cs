@@ -14,7 +14,7 @@ public class PlayerLife : MonoBehaviour
 {
     [Header("Reaparición")]
     [SerializeField] private Transform respawnPoint;
-    [SerializeField] private float respawnDelay = 1.5f;
+    [SerializeField] private float respawnDelay = 4.5f; // pantalla "Has caído..." (antes 1.5 s)
     [Tooltip("Escena a cargar al morir (ej. Floor1; luego será el lobby). Vacío = reaparece aquí.")]
     [SerializeField] private string respawnSceneName = "";
     [Tooltip("Si está desactivado, morir no suma intento (útil en el tutorial)")]

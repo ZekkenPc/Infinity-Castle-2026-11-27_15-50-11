@@ -487,7 +487,8 @@ public static partial class ICBuild
         // El Vampiro
         GameObject v = new GameObject("Vampiro");
         v.layer = LEnemy;
-        v.transform.position = new Vector3(10f, 1.4f, 0f);
+        // Visible desde donde aparece el jugador (x = -10): la cámara ve hasta x ≈ -1.6 al inicio
+        v.transform.position = new Vector3(-3.5f, 1.4f, 0f);
         Rigidbody2D rb = v.AddComponent<Rigidbody2D>();
         rb.gravityScale = 3f;
         rb.freezeRotation = true;

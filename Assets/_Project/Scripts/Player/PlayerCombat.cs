@@ -10,6 +10,8 @@ using UnityEngine.InputSystem;
 public class PlayerCombat : MonoBehaviour
 {
     [SerializeField] private WeaponData weapon;
+    [Tooltip("Arma con la que se reaparece si no traes ninguna (después de la primera muerte en los pisos)")]
+    [SerializeField] private WeaponData defaultWeapon;
     [SerializeField] private LayerMask enemyLayers;
     [Tooltip("Tajo visual (media luna). Si está asignado, reemplaza al cubo de ataque.")]
     [SerializeField] private SlashEffect slashEffect;
@@ -47,6 +49,8 @@ public class PlayerCombat : MonoBehaviour
 
         // El arma equipada sobrevive al cambio de piso
         GameManager gm = GameManager.Instance;
+        // Tras morir en los pisos se pierde el arma: se vuelve con la daga para poder salir del lobby
+        if (gm.EquippedWeapon == null && gm.HasDiedOnce && defaultWeapon != null) gm.EquippedWeapon = defaultWeapon;
         if (gm.EquippedWeapon != null) weapon = gm.EquippedWeapon;
         else gm.EquippedWeapon = weapon;
     }
