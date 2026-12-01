@@ -74,6 +74,11 @@ public static partial class ICBuild
 
         // Comprobación final: hacia dónde mira el modelo YA ANIMADO, y se corrige para que mire a la derecha
         CorrectFacing(name, holder.transform, model, animator, path, height * CharacterVisualScale, feetY);
+
+        // Y durante el juego: cada animación de Tripo trae las caderas giradas distinto, así que se
+        // corrige en tiempo real para que siempre mire a su lado (no a la pared del fondo)
+        FacingStabilizer stabilizer = holder.AddComponent<FacingStabilizer>();
+        Set(stabilizer, "animator", animator);
         return animator;
     }
 

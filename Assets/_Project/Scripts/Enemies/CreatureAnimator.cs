@@ -19,6 +19,7 @@ public class CreatureAnimator : MonoBehaviour
     private Health health;
     private EnemyController enemy;
     private VampireController vampire;
+    private FacingStabilizer stabilizer;
 
     private void Awake()
     {
@@ -28,6 +29,7 @@ public class CreatureAnimator : MonoBehaviour
         vampire = GetComponent<VampireController>();
         if (animator == null) animator = GetComponentInChildren<Animator>(true);
         if (animator != null) animator.applyRootMotion = false; // la física mueve al personaje
+        stabilizer = GetComponentInChildren<FacingStabilizer>(true);
     }
 
     private void OnEnable()
@@ -55,6 +57,7 @@ public class CreatureAnimator : MonoBehaviour
     {
         if (animator != null && animator.isActiveAndEnabled && !health.IsDead)
             animator.SetTrigger(AttackId);
+        if (stabilizer != null) stabilizer.PauseFor(0.9f); // que no anule el giro del zarpazo
     }
 
     private void HandleDied()
@@ -62,5 +65,6 @@ public class CreatureAnimator : MonoBehaviour
         if (animator == null) return;
         animator.ResetTrigger(AttackId);
         animator.SetBool(DeadId, true);
+        if (stabilizer != null) stabilizer.Paused = true;
     }
 }

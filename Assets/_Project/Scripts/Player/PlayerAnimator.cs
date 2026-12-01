@@ -30,6 +30,7 @@ public class PlayerAnimator : MonoBehaviour
     private static readonly int LyingStateId = Animator.StringToHash("Tendido");
 
     private bool wasLying;
+    private FacingStabilizer stabilizer;
     private float airTime;
 
     private PlayerController controller;
@@ -47,6 +48,7 @@ public class PlayerAnimator : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
         if (animator == null) animator = GetComponentInChildren<Animator>();
         if (animator != null) animator.applyRootMotion = false; // la física mueve al jugador
+        stabilizer = GetComponentInChildren<FacingStabilizer>();
     }
 
     private void OnEnable()
@@ -76,6 +78,7 @@ public class PlayerAnimator : MonoBehaviour
         if (animator == null) return;
 
         UpdateLying();
+        if (stabilizer != null) stabilizer.Paused = controller.LyingDown || IsDead();
 
         bool grounded = controller.IsGrounded || controller.IsWallSliding;
         animator.SetFloat(SpeedId, Mathf.Abs(rb.linearVelocity.x), 0.05f, Time.deltaTime);
@@ -107,6 +110,7 @@ public class PlayerAnimator : MonoBehaviour
     private void HandleAttack()
     {
         if (animator != null && !IsDead()) animator.SetTrigger(AttackId);
+        if (stabilizer != null) stabilizer.PauseFor(0.6f); // que no anule el giro del tajo
     }
 
     private void HandleDamaged(Vector2 _)

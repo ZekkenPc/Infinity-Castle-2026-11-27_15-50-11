@@ -121,7 +121,6 @@ public static partial class ICBuild
 
         shopItems = new[]
         {
-            MakeShopItem("Daga", "Daga", "Sin espera entre golpes: spamea el ataque.", ShopItemType.Weapon, 0, wDaga, 1, 0),
             MakeShopItem("Espada", "Espada", "Alcance medio, daño medio.", ShopItemType.Weapon, 20, wEspada, 1, 1),
             MakeShopItem("EspadaPesada", "Espada pesada", "Lenta, pero con mucho alcance y daño.", ShopItemType.Weapon, 35, wPesada, 1, 1),
             MakeShopItem("Pocion", "Poción", "Cura 2 corazones. Se usa con R.", ShopItemType.Potion, 8, null, 1, 1),
@@ -286,6 +285,7 @@ public static partial class ICBuild
         Set(combat, "groundLayer", MaskGround);
         Set(combat, "attackVisual", attackVisual);
         Set(combat, "slashEffect", slash);
+        Set(combat, "defaultWeapon", wDaga); // ya no se vende: es el arma por defecto tras morir
 
         root.AddComponent<PlayerMana>();
 
@@ -460,7 +460,9 @@ public static partial class ICBuild
             PrefabDir + "/Projectiles/Proj_Flecha.prefab",
             // la Valquiria ya no es enemiga: ahora es la NPC del lobby
             PrefabDir + "/Enemies/Valquiria.prefab",
-            DataDir + "/Enemies/EnemyData_Valquiria.asset"
+            DataDir + "/Enemies/EnemyData_Valquiria.asset",
+            // la daga ya no se vende: se recibe sola al reaparecer
+            DataDir + "/Shop/Shop_Daga.asset"
         };
         foreach (string path in obsolete)
             if (AssetDatabase.LoadMainAssetAtPath(path) != null) AssetDatabase.DeleteAsset(path);
