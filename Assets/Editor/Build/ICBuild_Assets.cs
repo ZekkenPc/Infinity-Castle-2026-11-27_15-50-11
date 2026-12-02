@@ -155,6 +155,7 @@ public static partial class ICBuild
     {
         projFire = MakeProjectile("Proj_BolaDeFuego", PrimitiveType.Sphere, new Vector3(0.7f, 0.7f, 0.7f),
                                   new Color(1f, 0.45f, 0.05f), 0.4f, 3f, true, false);
+        Set(projFire, "shakeOnHit", 0.25f); // la bola de fuego es el único golpe del jugador que sacude la cámara
         projBlood = MakeProjectile("Proj_OrbeDeSangre", PrimitiveType.Sphere, new Vector3(0.55f, 0.55f, 0.55f),
                                    new Color(0.6f, 0.05f, 0.35f), 0.3f, 4f, true, false);
     }
@@ -272,6 +273,7 @@ public static partial class ICBuild
         Set(health, "maxHealth", 5);
         ImpactFeedback feedback = root.AddComponent<ImpactFeedback>(); // chispas, polvo y sacudida de cámara
         Set(feedback, "isPlayer", true);
+        Set(feedback, "deathShake", 0.3f);
         Set(health, "invulnerabilityTime", 1f);
 
         PlayerController pc = root.AddComponent<PlayerController>();

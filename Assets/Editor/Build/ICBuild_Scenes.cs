@@ -525,7 +525,8 @@ public static partial class ICBuild
         }
 
         v.AddComponent<Health>();
-        v.AddComponent<ImpactFeedback>(); // chispas, humo y sacudida de cámara
+        ImpactFeedback vFeedback = v.AddComponent<ImpactFeedback>(); // chispas y humo; solo sacude al morir
+        Set(vFeedback, "deathShake", 0.4f);
         VampireController vc = v.AddComponent<VampireController>();
         Set(vc, "data", vampireData);
         Set(vc, "visual", visual.transform);

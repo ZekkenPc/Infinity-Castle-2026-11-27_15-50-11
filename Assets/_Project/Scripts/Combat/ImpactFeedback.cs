@@ -10,9 +10,11 @@ public class ImpactFeedback : MonoBehaviour
 {
     [Tooltip("El jugador sacude más la cámara al recibir daño")]
     [SerializeField] private bool isPlayer;
-    [SerializeField] private float hitShake = 0.12f;
+    [Tooltip("Sacudida al golpear a un enemigo (0: solo la bola de fuego sacude, desde Projectile)")]
+    [SerializeField] private float hitShake = 0f;
     [SerializeField] private float playerHitShake = 0.35f;
-    [SerializeField] private float deathShake = 0.3f;
+    [Tooltip("Sacudida al morir (0 en enemigos normales; el jugador y el Vampiro sí sacuden)")]
+    [SerializeField] private float deathShake = 0f;
     [Tooltip("Altura de las chispas respecto a la raíz del personaje")]
     [SerializeField] private float effectHeight = 0.4f;
 
@@ -58,13 +60,14 @@ public class ImpactFeedback : MonoBehaviour
     private void HandleDamaged(Vector2 source)
     {
         VfxLibrary.Hit(Center());
-        CameraDirector.Shake(isPlayer ? playerHitShake : hitShake);
+        float shake = isPlayer ? playerHitShake : hitShake;
+        if (shake > 0f) CameraDirector.Shake(shake);
     }
 
     private void HandleDied()
     {
         VfxLibrary.Death(Center());
-        CameraDirector.Shake(deathShake);
+        if (deathShake > 0f) CameraDirector.Shake(deathShake);
     }
 
     private void HandleJumped() => VfxLibrary.Dust(Feet());

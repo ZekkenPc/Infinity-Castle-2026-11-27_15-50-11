@@ -15,6 +15,8 @@ public class Projectile : MonoBehaviour
     [SerializeField] private float spinSpeed = 360f;
     [Tooltip("Gira el objeto para que apunte hacia donde viaja (flechas)")]
     [SerializeField] private bool alignToDirection = false;
+    [Tooltip("Sacudida de cámara al impactar (solo la bola de fuego la usa)")]
+    [SerializeField] private float shakeOnHit = 0f;
 
     private Vector2 direction = Vector2.right;
     private float speed = 6f;
@@ -57,7 +59,7 @@ public class Projectile : MonoBehaviour
             Health h = hit.GetComponentInParent<Health>();
             if (h != null && !alreadyHit.Contains(h))
             {
-                h.TakeDamage(damage, pos);
+                if (h.TakeDamage(damage, pos) && shakeOnHit > 0f) CameraDirector.Shake(shakeOnHit);
                 alreadyHit.Add(h);
                 if (!pierce)
                 {
