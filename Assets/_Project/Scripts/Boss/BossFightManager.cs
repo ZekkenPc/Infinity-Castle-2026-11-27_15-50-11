@@ -27,7 +27,7 @@ public class BossFightManager : MonoBehaviour
     [SerializeField] private CameraFollow2D cameraFollow;
 
     [Header("Segunda pelea")]
-    [Tooltip("Murciélagos que se unen al Vampiro desde el segundo encuentro (empiezan desactivados)")]
+    [Tooltip("Fuegos azules que se unen al Vampiro desde el segundo encuentro (empiezan desactivados)")]
     [SerializeField] private GameObject[] secondFightBats;
     [Tooltip("Segundos que la cámara tarda en llegar al Vampiro antes de que hable")]
     [SerializeField] private float focusDelay = 0.9f;
@@ -133,8 +133,8 @@ public class BossFightManager : MonoBehaviour
             if (secondFightBats != null)
                 foreach (GameObject bat in secondFightBats)
                     if (bat != null) { bat.SetActive(true); count++; }
-            if (count > 0) Debug.Log($"Infinity Castle: segunda pelea, {count} murciélagos activados.");
-            else Debug.LogWarning("Infinity Castle: segunda pelea sin murciélagos asignados (reconstruye el proyecto).");
+            if (count > 0) Debug.Log($"Infinity Castle: segunda pelea, {count} fuegos azules activados.");
+            else Debug.LogWarning("Infinity Castle: segunda pelea sin fuegos azules asignados (reconstruye el proyecto).");
         }
 
         player.SetControlEnabled(true);

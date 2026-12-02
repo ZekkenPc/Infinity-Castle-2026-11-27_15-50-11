@@ -341,7 +341,82 @@ public static partial class ICBuild
         Debug.Log("Infinity Castle: NavMesh 2D de la sala del Vampiro creada (se hornea al iniciar la escena).");
     }
 
-    /// <summary>Murciélago provisional (cilindro) con NavMeshAgent; empieza desactivado.</summary>
+    private const string BlueFlameSpritePath = Root + "/Art/VFX/FuegoAzul.png";
+
+    /// <summary>Llama azul estilo fuego fatuo: sprite que parpadea, brasas que dejan estela y una luz azul.</summary>
+    private static Transform BuildBlueFlame(Transform parent)
+    {
+        GameObject visual = new GameObject("Visual");
+        visual.transform.SetParent(parent, false);
+
+        // Sprite de la llama (384 px de alto a 256 px por unidad = 1.5 unidades, centrado)
+        TextureImporter ti = AssetImporter.GetAtPath(BlueFlameSpritePath) as TextureImporter;
+        if (ti != null && (ti.textureType != TextureImporterType.Sprite || !Mathf.Approximately(ti.spritePixelsPerUnit, 256f)))
+        {
+            ti.textureType = TextureImporterType.Sprite;
+            ti.spriteImportMode = SpriteImportMode.Single;
+            ti.spritePixelsPerUnit = 256f;
+            ti.alphaIsTransparency = true;
+            ti.mipmapEnabled = false;
+            ti.SaveAndReimport();
+        }
+        GameObject flame = new GameObject("Llama");
+        flame.transform.SetParent(visual.transform, false);
+        flame.transform.localPosition = new Vector3(0f, 0.15f, -0.3f); // la bola de la llama queda sobre el collider
+        SpriteRenderer sr = flame.AddComponent<SpriteRenderer>();
+        sr.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(BlueFlameSpritePath);
+        sr.sortingOrder = 30;
+
+        // Brasas azules que suben y quedan atrás al moverse (espacio del mundo)
+        GameObject embers = new GameObject("Brasas");
+        embers.transform.SetParent(visual.transform, false);
+        embers.transform.localPosition = new Vector3(0f, 0f, -0.2f);
+        ParticleSystem ps = embers.AddComponent<ParticleSystem>();
+        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        ParticleSystem.MainModule main = ps.main;
+        main.loop = true;
+        main.duration = 1f;
+        main.startLifetime = new ParticleSystem.MinMaxCurve(0.4f, 0.8f);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(0.3f, 0.9f);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.1f, 0.26f);
+        main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.85f, 1f, 1f), new Color(0.35f, 0.7f, 1f));
+        main.gravityModifier = -0.35f; // suben como el fuego
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.maxParticles = 60;
+        ParticleSystem.EmissionModule em = ps.emission;
+        em.rateOverTime = 24f;
+        ParticleSystem.ShapeModule sh = ps.shape;
+        sh.shapeType = ParticleSystemShapeType.Sphere;
+        sh.radius = 0.25f;
+        ParticleSystem.ColorOverLifetimeModule col = ps.colorOverLifetime;
+        col.enabled = true;
+        var g = new Gradient();
+        g.SetKeys(new[] { new GradientColorKey(new Color(0.9f, 1f, 1f), 0f), new GradientColorKey(new Color(0.2f, 0.5f, 1f), 1f) },
+                  new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0f, 1f) });
+        col.color = g;
+        ParticleSystem.SizeOverLifetimeModule sol = ps.sizeOverLifetime;
+        sol.enabled = true;
+        sol.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 0f));
+        ParticleSystemRenderer pr = embers.GetComponent<ParticleSystemRenderer>();
+        pr.sharedMaterial = ParticleMaterial();
+        pr.sortingOrder = 31;
+        pr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        ps.Play();
+
+        // Luz azul que ilumina lo que tiene cerca
+        GameObject lightGo = new GameObject("LuzAzul");
+        lightGo.transform.SetParent(visual.transform, false);
+        lightGo.transform.localPosition = new Vector3(0f, 0.2f, -0.8f);
+        Light l = lightGo.AddComponent<Light>();
+        l.type = LightType.Point;
+        l.color = new Color(0.4f, 0.72f, 1f);
+        l.intensity = 2.5f;
+        l.range = 3.5f;
+
+        return visual.transform;
+    }
+
+    /// <summary>Fuego azul (fuego fatuo) con NavMeshAgent; empieza desactivado.</summary>
     private static GameObject MakeBat(string objName, Vector3 position)
     {
         GameObject bat = new GameObject(objName);
@@ -354,12 +429,7 @@ public static partial class ICBuild
         col.isTrigger = true; // recibe los golpes del jugador sin chocar con nada
         col.radius = 0.45f;
 
-        GameObject visual = new GameObject("Visual");
-        visual.transform.SetParent(bat.transform, false);
-        Prim(PrimitiveType.Cylinder, "Cuerpo", visual.transform, Vector3.zero, new Vector3(0.8f, 0.22f, 0.8f),
-             Mat("Murcielago", new Color(0.28f, 0.2f, 0.32f)));
-        Prim(PrimitiveType.Cylinder, "Cabeza", visual.transform, new Vector3(0f, 0.22f, 0f), new Vector3(0.35f, 0.15f, 0.35f),
-             Mat("Murcielago", new Color(0.28f, 0.2f, 0.32f)));
+        Transform visual = BuildBlueFlame(bat.transform);
 
         Health h = bat.AddComponent<Health>();
         Set(h, "maxHealth", 20);
@@ -378,7 +448,7 @@ public static partial class ICBuild
 
         BatController bc = bat.AddComponent<BatController>();
         Set(bc, "playerLayer", MaskPlayer);
-        Set(bc, "visual", visual.transform);
+        Set(bc, "visual", visual);
 
         ScoreOnDeath score = bat.AddComponent<ScoreOnDeath>();
         Set(score, "points", 150);

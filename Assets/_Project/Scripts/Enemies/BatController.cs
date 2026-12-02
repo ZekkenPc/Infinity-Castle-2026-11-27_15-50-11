@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.AI;
 
 /// <summary>
-/// Murciélago de la segunda pelea contra el Vampiro. Vuela por la sala con un NavMeshAgent
+/// Fuego azul (fuego fatuo) de la segunda pelea contra el Vampiro. Vuela por la sala con un NavMeshAgent
 /// sobre la NavMesh 2D de NavMeshPlus: persigue al jugador esquivando paredes, repisas y suelo,
 /// lo muerde al tocarlo y se aleja un momento antes de volver a atacar.
 /// </summary>
@@ -28,7 +28,8 @@ public class BatController : MonoBehaviour
 
     [Header("Visual")]
     [SerializeField] private Transform visual;
-    [SerializeField] private float flapSpeed = 14f;
+    [Tooltip("Velocidad del parpadeo de la llama")]
+    [SerializeField] private float flapSpeed = 11f;
 
     private NavMeshAgent agent;
     private Health health;
@@ -117,8 +118,11 @@ public class BatController : MonoBehaviour
     private void Flap()
     {
         if (visual == null) return;
-        float s = 1f + Mathf.Sin(Time.time * flapSpeed) * 0.25f;
-        visual.localScale = new Vector3(baseScale.x * s, baseScale.y / s, baseScale.z * s);
+        // La llama parpadea (se estira y encoge) y se mece de lado a lado
+        float t = Time.time + GetInstanceID() * 0.37f;
+        float s = 1f + Mathf.Sin(t * flapSpeed) * 0.07f + Mathf.Sin(t * flapSpeed * 1.7f) * 0.04f;
+        visual.localScale = new Vector3(baseScale.x / Mathf.Sqrt(s), baseScale.y * s, baseScale.z);
+        visual.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t * 2.6f) * 8f);
     }
 
     private void HandleDied()

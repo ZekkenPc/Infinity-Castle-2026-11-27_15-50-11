@@ -558,12 +558,12 @@ public static partial class ICBuild
         Set(bm, "vampire", vc);
         Set(bm, "player", player.GetComponent<PlayerController>());
         Set(bm, "cameraDirector", lastDirector);
-        // Segunda pelea: dos murciélagos (cilindros provisionales) que persiguen con NavMeshAgent
+        // Segunda pelea: dos fuegos azules (fuegos fatuos) que persiguen con NavMeshAgent
         Set(bm, "secondFightBats", new object[]
         {
             // A la vista de la cámara al empezar (ve de x -16 a -1.6 y hasta y ≈ 7), junto al Vampiro
-            MakeBat("Murcielago_1", new Vector3(-6.5f, 5.5f, 0f)),
-            MakeBat("Murcielago_2", new Vector3(-2.5f, 6.2f, 0f)),
+            MakeBat("FuegoAzul_1", new Vector3(-6.5f, 5.5f, 0f)),
+            MakeBat("FuegoAzul_2", new Vector3(-2.5f, 6.2f, 0f)),
         });
         Set(bm, "dialog", dialog);
         Set(bm, "bossBar", bar);
