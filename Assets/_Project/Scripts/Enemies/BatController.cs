@@ -39,6 +39,7 @@ public class BatController : MonoBehaviour
     private Vector3 retreatPoint;
     private Vector3 baseScale = Vector3.one;
     private bool usingNavMesh;
+    private float flickerOffset; // desfase para que las dos llamas no parpadeen igual
 
     private void Awake()
     {
@@ -48,6 +49,7 @@ public class BatController : MonoBehaviour
         agent.updateRotation = false;
         agent.updateUpAxis = false;
         if (visual != null) baseScale = visual.localScale;
+        flickerOffset = Random.Range(0f, 10f);
     }
 
     private void OnEnable()
@@ -119,7 +121,7 @@ public class BatController : MonoBehaviour
     {
         if (visual == null) return;
         // La llama parpadea (se estira y encoge) y se mece de lado a lado
-        float t = Time.time + GetInstanceID() * 0.37f;
+        float t = Time.time + flickerOffset;
         float s = 1f + Mathf.Sin(t * flapSpeed) * 0.07f + Mathf.Sin(t * flapSpeed * 1.7f) * 0.04f;
         visual.localScale = new Vector3(baseScale.x / Mathf.Sqrt(s), baseScale.y * s, baseScale.z);
         visual.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t * 2.6f) * 8f);
